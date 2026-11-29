@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cathay-app-v83-medical-after';
+const CACHE_NAME = 'cathay-app-v84-medical-end-age';
 const urlsToCache = [
   './',
   'index.html',
