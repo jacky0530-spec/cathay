@@ -30,12 +30,12 @@ function update(){try{
  document.querySelector('.timeline').style.setProperty('--paid',((r.paidAge-age)/(90-age)*100)+'%');
  text('timelineCaption',`${age} 歲起算 · 約 ${r.paidAge} 歲繳清 FG3`);
  $('riderTrack').replaceChildren();$('fgTrack').replaceChildren();
- segment($('riderTrack'),term,'FG3 繳費期間，同期續繳附約','rider');segment($('riderTrack'),r.end+1-r.paidAge,'繳清後，附約仍續繳','after');segment($('riderTrack'),90-r.end-1,'未列費率','unknown');
+ segment($('riderTrack'),term,'FG3 繳費期間，同期續繳附約','rider');segment($('riderTrack'),r.end+1-r.paidAge,'繳清後，附約仍續繳','after');const afterBlock=$('riderTrack').lastElementChild;const afterAmount=document.createElement('strong');afterAmount.textContent=money(r.after);afterBlock.append(afterAmount);afterBlock.setAttribute('aria-label',`倍愛繳費期滿後附約保費，${r.paidAge} 至 ${r.end} 歲，合計 ${money(r.after)}`);segment($('riderTrack'),90-r.end-1,'未列費率','unknown');
  segment($('fgTrack'),term,`固定年繳 ${money(r.annual)}`,'fg');segment($('fgTrack'),90-r.paidAge,'繳清後免繳主約保費','paid');
  for(const id of ['startAge','fgStart'])text(id,age+' 歲');for(const id of ['paidAge','fgPaid'])text(id,r.paidAge+' 歲');
  text('riderTimelineNote',`表內列至 ${r.end} 歲，本次計入 ${r.end-age+1} 筆年繳保費；之後不估算。`);text('fgTimelineNote',`第 1～${term} 年繳費，約 ${r.paidAge} 歲繳費期滿。保障期間與繳費期間分開看。`);
  text('afterTotal',money(r.after));text('afterNote',`從 ${r.paidAge} 歲至 ${r.end} 歲，合計 ${r.end-r.paidAge+1} 筆附約保費；已包含在附約總額內，不再重複加計。`);
- text('timelineRiderTotal',money(r.rc));text('timelineFgTotal',money(r.fc));
+ text('timelineFgTotal',money(r.fc));
  text('riderTotal',money(r.rc));text('fgTotal',money(r.fc));text('combinedTotal',money(r.rc+r.fc));
  $('inspect').min=age;$('inspect').value=Math.max(age,Number($('inspect').value));snapshot();
  const max=Math.max(r.rc,r.fc,1),x=a=>50+(a-age)/(90-age)*700,y=v=>240-v/max*190;
