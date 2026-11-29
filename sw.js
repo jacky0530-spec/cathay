@@ -1,9 +1,12 @@
-const CACHE_NAME = 'cathay-app-v80-retirement-systems';
+const CACHE_NAME = 'cathay-app-v81-medical-premium';
 const urlsToCache = [
   './',
   'index.html',
   'hub-ui.css',
   'calc.html',
+  'prod_medical_premium.html',
+  'prod_medical_premium.css',
+  'prod_medical_premium.js',
   'calc_good_retirement.html',
   'calc_good_retirement.css',
   'calc_good_retirement.js',
