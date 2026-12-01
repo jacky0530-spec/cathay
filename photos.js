@@ -589,10 +589,70 @@
       alert("移動失敗："+error.message);
     }finally{state.busy=false;$("saveMovePhoto").disabled=false;}
   }
+  // A separate queue accepts both selected files and clipboard images without
+  // assigning FileList (not supported consistently by mobile browsers).
+  let pendingFiles=[],previewURLs=[],editorGeneration=0,clipboardReading=false;
+  function pasteStatus(message){$("pasteStatus").textContent=message;}
+  function renderPending(){
+    previewURLs.forEach(url=>URL.revokeObjectURL(url));previewURLs=[];
+    const list=$("pendingPhotos");list.replaceChildren();
+    pendingFiles.forEach((file,index)=>{
+      const row=create("div","photo-pending-item"),img=document.createElement("img");
+      const url=URL.createObjectURL(file);previewURLs.push(url);img.src=url;img.alt=file.name;
+      const label=create("span",null,file.name);
+      const remove=button("移除","",()=>{if(state.busy)return;pendingFiles.splice(index,1);renderPending();pasteStatus("待上傳 "+pendingFiles.length+" 張照片。");});
+      remove.type="button";remove.setAttribute("aria-label","移除待上傳照片："+file.name);
+      row.append(img,label,remove);list.append(row);
+    });
+  }
+  function clearPending(){
+    editorGeneration++;pendingFiles=[];clipboardReading=false;
+    $("pastePhotos").disabled=false;$("photoFiles").value="";renderPending();
+    pasteStatus("可連續貼上多張，確認預覽後再上傳。");
+  }
+  function addPending(files){
+    if(state.busy||!$("photoEditor").open||$("editPhotoId").value)return;
+    const incoming=Array.from(files);let added=0;const errors=[];
+    for(const file of incoming){
+      if(!MIME_TYPES.has(file.type)||file.size<1||file.size>MAX_FILE){errors.push("不支援的格式或超過 20 MB："+(file.name||"圖片"));continue;}
+      if(pendingFiles.length>=MAX_BATCH){errors.push("一次最多上傳 24 張。");break;}
+      pendingFiles.push(file);added++;
+    }
+    renderPending();pasteStatus((added?"已加入 "+added+" 張，待上傳共 "+pendingFiles.length+" 張。":"未加入圖片。")+(errors.length?" "+errors.join("；"):""));
+  }
+  function clipboardFile(blob){
+    const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"}[blob.type]||"png";
+    return new File([blob],"貼上圖片-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+"."+ext,{type:blob.type});
+  }
+  function handleImagePaste(event){
+    if(!$("photoEditor").open||$("editPhotoId").value||state.busy)return;
+    const items=Array.from(event.clipboardData?.items||[]);
+    let files=items.filter(item=>item.kind==="file"&&item.type.startsWith("image/")).map(item=>item.getAsFile()).filter(Boolean);
+    if(!files.length)files=Array.from(event.clipboardData?.files||[]).filter(file=>file.type.startsWith("image/"));
+    if(!files.length)return; // Leave text paste in the title/description unchanged.
+    event.preventDefault();addPending(files.map(clipboardFile));
+  }
+  async function pasteFromClipboard(){
+    if(state.busy||clipboardReading||!$("photoEditor").open||$("editPhotoId").value)return;
+    if(!navigator.clipboard?.read){pasteStatus("此瀏覽器不支援按鈕讀取圖片。電腦可按 Ctrl＋V／⌘＋V；手機或平板請先儲存圖片，再選擇檔案。");return;}
+    const generation=editorGeneration;clipboardReading=true;$("pastePhotos").disabled=true;
+    try{
+      const items=await navigator.clipboard.read(),files=[];
+      for(const item of items){
+        const type=item.types.find(t=>MIME_TYPES.has(t));
+        if(type)files.push(clipboardFile(await item.getType(type)));
+      }
+      if(generation!==editorGeneration||!$("photoEditor").open||state.busy)return;
+      if(files.length)addPending(files);else pasteStatus("剪貼簿沒有可用圖片。請使用「複製圖片」或複製截圖；圖片網址無法直接貼成照片。");
+    }catch(error){
+      if(generation===editorGeneration&&$("photoEditor").open)pasteStatus("無法讀取剪貼簿，請允許貼上權限，或使用 Ctrl＋V／⌘＋V、選擇檔案。");
+    }finally{if(generation===editorGeneration){clipboardReading=false;$("pastePhotos").disabled=false;}}
+  }
   function openEditor(id=null){
     const p=id?state.records.find(x=>x.id===id):null;
     if(id&&(!p||p.uploadedBy!==state.accountKey))return;
     $("photoForm").reset();
+    clearPending();
     $("editPhotoId").value=p?.id||"";
     $("editorTitle").textContent=p?"編輯共用照片資料":"上傳共用照片";
     $("uploadFileField").hidden=!!p;
@@ -808,8 +868,8 @@
         await setPin(id,pinned);
         closeEditor();await refreshAfterMutation("已更新共用照片資料，其他使用者重新載入後即可看見。");
       } else {
-        const files=[...($("photoFiles").files||[])];
-        if(files.length===0)throw new Error("請先選擇照片");
+        const files=[...pendingFiles];
+        if(files.length===0)throw new Error("請先貼上或選擇照片");
         if(files.length>MAX_BATCH)throw new Error("一次最多上傳 24 張");
         for(const file of files) if(!MIME_TYPES.has(file.type)||file.size<1||file.size>MAX_FILE)
           throw new Error("不支援的格式或大小："+file.name);
@@ -817,6 +877,8 @@
         for(const file of files){
           await uploadOne({file,category,title,description,pinned});
           saved++;
+          const queuedIndex=pendingFiles.indexOf(file);if(queuedIndex>=0)pendingFiles.splice(queuedIndex,1);
+          renderPending();
           status("已上傳 "+saved+"/"+files.length+" 張至共用照片庫…");
         }
         closeEditor();await refreshAfterMutation("成功將 "+saved+" 張照片上傳到共用照片庫。");
@@ -1029,6 +1091,10 @@
   $("closeEditor").addEventListener("click",closeEditor);
   $("cancelEditor").addEventListener("click",closeEditor);
   $("photoForm").addEventListener("submit",saveEditor);
+  $("photoFiles").addEventListener("change",event=>{addPending(event.target.files||[]);event.target.value="";});
+  $("pastePhotos").addEventListener("click",pasteFromClipboard);
+  document.addEventListener("paste",handleImagePaste);
+  $("photoEditor").addEventListener("close",clearPending);
   $("photoSearch").addEventListener("input",e=>{state.query=e.target.value.trim();render();});
   document.querySelector(".photo-tabs").addEventListener("click",event=>{
     const button=event.target.closest("button[data-filter]");

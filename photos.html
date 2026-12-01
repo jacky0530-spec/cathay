@@ -7,9 +7,9 @@
 <title>共用照片資料專區｜國泰雲端學習站</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="hub-ui.css">
-<link rel="stylesheet" href="photos.css?v=compact-gallery">
+<link rel="stylesheet" href="photos.css?v=paste-20261201">
 <script type="module" src="auth.js"></script>
-<script defer src="photos.js?v=20261122-compact-gallery"></script>
+<script defer src="photos.js?v=paste-20261201"></script>
 </head>
 <body class="hub-page">
 <main class="hub-shell photo-shell">
@@ -143,8 +143,10 @@
  <form id="photoForm" class="photo-form">
   <input type="hidden" id="editPhotoId">
   <div class="photo-field" id="uploadFileField">
-   <label for="photoFiles">選擇照片（可一次多選）</label>
+   <div class="photo-paste-box"><strong>複製圖片後，直接貼上</strong><p>電腦按 Ctrl＋V／⌘＋V；手機或平板可按下方按鈕，依瀏覽器提示允許貼上。</p><button type="button" id="pastePhotos" class="photo-btn">貼上圖片</button><p id="pasteStatus" role="status" aria-live="polite">可連續貼上多張，確認預覽後再上傳。</p></div>
+   <label for="photoFiles">或選擇照片檔案（可一次多選）</label>
    <input type="file" id="photoFiles" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+   <div id="pendingPhotos" class="photo-pending" aria-label="待上傳照片預覽"></div>
    <p class="photo-form-tip">支援 JPG、PNG、WebP、GIF，單張原檔上限 20 MB。上傳時會自動壓縮成共用圖片，放大顯示使用壓縮版本；GIF 會轉成靜態首格。HEIC 建議先轉 JPG。多張照片共用本次分類與文字。</p>
   </div>
   <div class="photo-field"><label for="photoCategory">分類</label><select id="photoCategory" required>

@@ -229,3 +229,5 @@
 .photo-shell .photo-batch-toolbar{padding:5px 8px;margin:4px 0}
 .photo-batch-toolbar:not(.is-active)>:not(#batchModeToggle){display:none}
 .photo-shell .photo-controls{margin:6px 0 10px;gap:6px}
+
+.photo-paste-box{border:2px dashed #a9d0b9;background:#eff8f2;border-radius:12px;padding:14px;margin-bottom:14px}.photo-paste-box strong{color:#185c3d}.photo-paste-box p{font-size:14px;color:#496b57;line-height:1.65;margin:8px 0}.photo-pending{display:grid;gap:8px;margin-top:10px;max-height:230px;overflow:auto}.photo-pending-item{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #d5e6dc;border-radius:10px}.photo-pending-item img{width:62px;height:62px;object-fit:contain;background:#f1f5f2;flex-shrink:0;border-radius:6px}.photo-pending-item span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.photo-pending-item button{flex-shrink:0;min-height:40px}
