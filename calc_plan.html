@@ -137,9 +137,14 @@
 <body>
 
 <div class="container">
-    <h2>全方位遺產稅規劃工具</h2>
+    <h2>遺產與贈與稅規劃工具</h2>
+    <div class="form-group"><label for="taxYear">案件發生年度</label>
+    <select id="taxYear" onchange="updateAll()"><option value="116">民國 116 年（2027）</option><option value="115">民國 115 年（2026）</option></select></div>
+    <p id="taxAllowances"></p>
+    <p>日常必需器具及用具 100 萬元、職業工具 56 萬元內不計入遺產總額，請在填寫資產時先排除符合條件的金額。</p>
+    <p><a href="https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=1ecba4d5f4a84ea3a8f4ab49b0898247">財政部公告與適用金額</a></p>
     
-    <h3>第一步：現況設定 (2025)</h3>
+    <h3>第一步：現況設定</h3>
     <div class="info-box">
         <strong>💡 單位提示：</strong>所有金額輸入欄位皆為 <strong>「萬元」</strong>。<br>
         (例如：資產 5,000 萬，請輸入 5000)
@@ -157,7 +162,7 @@
     </div>
     
     <div class="form-group">
-        <label for="calc_gifts" style="color:#d35400;">死亡前 2 年內贈與</label>
+        <label for="calc_gifts" style="color:#d35400;">死亡前 2 年內依法須併入遺產的贈與</label>
         <div class="input-wrapper">
             <input type="number" id="calc_gifts" placeholder="0" oninput="updateAll()">
             <span class="unit-suffix">萬元</span>
@@ -179,21 +184,23 @@
         </div>
     </div>
     <div class="form-group">
-        <label>受扶養父母人數 (每人 138 萬)</label>
+        <label>父母人數 (每人 138 萬)</label>
         <div class="input-wrapper">
             <input type="number" id="calc_parents" value="0" min="0" max="2" oninput="updateAll()">
             <span class="unit-suffix">人</span>
         </div>
     </div>
     <div class="form-group">
-        <label>身心障礙親屬人數 (每人 693 萬)</label>
+        <label>符合身心障礙特別扣除額人數 (每人 693 萬)</label>
         <div class="input-wrapper">
             <input type="number" id="calc_disabled" value="0" min="0" oninput="updateAll()">
             <span class="unit-suffix">人</span>
         </div>
     </div>
     <div class="form-group">
-        <label>其他扣除額/債務</label>
+        <label for="calc_dependents">受扶養兄弟姊妹、祖父母人數（每人 56 萬）</label>
+        <input type="number" id="calc_dependents" value="0" min="0" oninput="updateAll()">
+        <label>其他扣除額/債務（含符合規定的未成年加扣）</label>
         <div class="input-wrapper">
             <input type="number" id="calc_other" value="0" oninput="updateAll()">
             <span class="unit-suffix">萬元</span>
@@ -218,9 +225,9 @@
                 <tr><th width="50%">課稅遺產淨額</th><th>稅率</th><th>累進差額</th></tr>
             </thead>
             <tbody>
-                <tr id="bracket-1"><td>5,000 萬以下</td><td>10%</td><td>0</td></tr>
-                <tr id="bracket-2"><td>5,000 萬 ~ 1 億</td><td>15%</td><td>250 萬</td></tr>
-                <tr id="bracket-3"><td>超過 1 億</td><td>20%</td><td>750 萬</td></tr>
+                <tr id="bracket-1"><td>5,621 萬以下</td><td>10%</td><td>0</td></tr>
+                <tr id="bracket-2"><td>超過 5,621 萬至 1 億 1,242 萬</td><td>15%</td><td>281.05 萬</td></tr>
+                <tr id="bracket-3"><td>超過 1 億 1,242 萬</td><td>20%</td><td>843.15 萬</td></tr>
             </tbody>
         </table>
         <div class="result-row" style="border-top: 1px dashed #ccc; padding-top:10px;">
@@ -311,10 +318,18 @@
     </div>
 </div>
 
+<div class="container">
+    <h3>贈與稅試算</h3>
+    <div class="form-group"><label for="giftTotal">同一贈與人當年度累計應計入的贈與總額（萬元）</label>
+    <input type="number" id="giftTotal" min="0" placeholder="0" oninput="updateAll()"></div>
+    <p>課稅淨額 <strong id="giftNet"></strong> 元，全年預估贈與稅 <strong id="giftTax"></strong> 元。</p>
+    <p>贈與淨額 2,811 萬以下 10%，超過 2,811 萬至 5,621 萬 15%，超過 5,621 萬 20%。試算為全年總稅額，未扣除已繳稅額。</p>
+</div>
 <script>
-    // === 設定 ===
+    const EXEMPTIONS = {115: [13330000, 2440000], 116: [14920000, 2730000]};
+    const ESTATE_BRACKETS = [56210000, 112420000];
+    const GIFT_BRACKETS = [28110000, 56210000];
     const CONSTANTS = {
-        EXEMPTION: 13330000,
         SPOUSE: 5530000,
         CHILD: 560000,
         PARENT: 1380000,
@@ -330,6 +345,14 @@
     }
 
     function updateAll() {
+        const [estateExemption, giftExemption] = EXEMPTIONS[document.getElementById('taxYear').value];
+        document.getElementById('taxAllowances').textContent = '遺產稅免稅額 ' + formatMoney(estateExemption / UNIT_WAN)
+            + ' 萬元，贈與稅每年免稅額 ' + formatMoney(giftExemption / UNIT_WAN) + ' 萬元，喪葬費扣除額 138 萬元。';
+        const giftAmount = Number(document.getElementById('giftTotal').value) || 0;
+        const giftNet = Math.max(0, Math.round(giftAmount * UNIT_WAN) - giftExemption);
+        document.getElementById('giftNet').textContent = formatMoney(giftNet);
+        document.getElementById('giftTax').textContent = formatMoney(progressiveTax(giftNet, GIFT_BRACKETS));
+
         // 1. 取得 Part 1 輸入 (注意：這裡將萬元轉換為元)
         // input 5000 -> 5000 * 10000 = 50,000,000
         let assetsInput = parseFloat(document.getElementById('calc_assets').value) || 0;
@@ -347,11 +370,13 @@
         deductionSum += (parseInt(document.getElementById('calc_parents').value) || 0) * CONSTANTS.PARENT;
         deductionSum += (parseInt(document.getElementById('calc_disabled').value) || 0) * CONSTANTS.DISABILITY;
         
+        deductionSum += Math.max(0, parseInt(document.getElementById("calc_dependents").value) || 0) * CONSTANTS.CHILD;
+
         // 其他扣除額也是萬元單位
         let otherInput = parseFloat(document.getElementById('calc_other').value) || 0;
         deductionSum += (otherInput * UNIT_WAN);
 
-        let totalDeductions = deductionSum + CONSTANTS.EXEMPTION; // B. 免稅額+扣除額
+        let totalDeductions = deductionSum + estateExemption; // B. 免稅額+扣除額
 
         // 3. 計算 【方案 A】 稅額
         let netEstateA = totalGrossEstate - totalDeductions;
@@ -403,24 +428,22 @@
         benefitEl.style.color = benefit >= 0 ? "#f1c40f" : "#c0392b";
     }
 
+    function progressiveTax(net, [first, second]) {
+        return Math.round(Math.min(net, first) * 0.10
+            + Math.max(0, Math.min(net, second) - first) * 0.15
+            + Math.max(0, net - second) * 0.20);
+    }
+
     function calculateTaxFromNet(netEstate) {
-        let tax = 0;
-        if (netEstate <= 50000000) {
-            tax = netEstate * 0.10;
-        } else if (netEstate <= 100000000) {
-            tax = (netEstate * 0.15) - 2500000;
-        } else {
-            tax = (netEstate * 0.20) - 7500000;
-        }
-        return Math.round(tax);
+        return progressiveTax(netEstate, ESTATE_BRACKETS);
     }
 
     function updateBracketHighlight(netEstate, totalGrossEstate) {
         ['bracket-1', 'bracket-2', 'bracket-3'].forEach(id => document.getElementById(id).classList.remove('active-row'));
         
-        if (netEstate <= 50000000) {
+        if (netEstate <= ESTATE_BRACKETS[0]) {
             if(totalGrossEstate > 0) document.getElementById('bracket-1').classList.add('active-row');
-        } else if (netEstate <= 100000000) {
+        } else if (netEstate <= ESTATE_BRACKETS[1]) {
             document.getElementById('bracket-2').classList.add('active-row');
         } else {
             document.getElementById('bracket-3').classList.add('active-row');
