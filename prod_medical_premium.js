@@ -26,19 +26,32 @@ function update(){try{
  const raw=$('age').value.trim();if(!/^\d+$/.test(raw))throw Error('請輸入整數保險年齡。');
  const age=Number(raw),sex=Number($('sex').value),term=Number($('term').value),rider=$('rider').value,fp=Number($('fgPlan').value),rp=Number($('riderPlan').value);
  const r=calculate(age,sex,term,fp,rider,rp);current=r;$('results').hidden=false;text('error','');
- text('riderAnnual',money(r.rows[0].rider));text('fgAnnual',money(r.annual));text('firstTotal',money(r.rows[0].rider+r.annual));text('riderLabel',(rider==='old'?'新真全意':'CV4')+' M'+rp);text('fgLabel',`${fp} 萬計畫，固定繳 ${term} 年`);
+ text('riderAnnual',money(r.rows[0].rider));text('fgAnnual',money(r.annual));text('firstTotal',money(r.rows[0].rider+r.annual));text('riderLabel',(rider==='old'?'新真全意':'新實全心意 PLUS')+' M'+rp);text('fgLabel',`${fp} 萬計畫，固定繳 ${term} 年`);
  document.querySelector('.timeline').style.setProperty('--paid',((r.paidAge-age)/(90-age)*100)+'%');
- const riderName = rider === 'old' ? '新真全意' : '新實全心意 PLUS（CV4）';
+ const riderName = rider === 'old' ? '新真全意' : '新實全心意 PLUS';
  const day = fp * 100;
  text('dmProfile', `${age} 歲・${sex === 0 ? '男性' : '女性'}｜FG3 ${fp} 萬・${term} 年期 ＋ ${riderName} M${rp}`);
  text('dmBefore', `${age} 歲起至約 ${r.paidAge} 歲繳清。搭配 ${riderName}，附約費率試算至 ${r.end} 歲。`);
- text('dmRiderCover', rider === 'cv' ? `CV4 每次住院醫療費用限額 ${money(rp * 10000)}，與住院日額 ${money(rp * 100)}／日擇優。` : '新真全意的給付項目及限額請依所持保單的附約條款確認。');
+ text('dmRiderCover', rider === 'cv'
+   ? `新實全心意 PLUS：每次住院醫療費用限額 ${money(rp * 10000)}，每日住院經常費用限額 ${money(rp * 100)}；同次住院與住院日額 ${money(rp * 100)}／日擇優。`
+   : `新真全意：每日住院經常費用限額 ${money(rp * 100)}，每次住院醫療費用限額 ${money(rp * 10000)}，入住加護病房時該次住院限額提高為 2 倍。住院日額 ${money(rp === 10 ? 1300 : rp * 100)}／日，同次住院最高 365 日。門診手術實支每次限額 10,000 元，定額每次 1,000 元，每保單年度最多 6 次。實支與日／定額擇一申請。連續有效 3 年且無理賠、符合條款時，次一保單年度各項限額、日額及定額提高 20%。`);
  text('dmDay', money(day) + '／日');
  text('dmMaterials', `第 1～2 年每次 ${money(day * 5)}，第 3 年起每次 ${money(day * 10)}，繳費期間合計最多 10 次。`);
  text('dmAfter', `約 ${r.paidAge} 歲起，FG3 繳費期滿後的醫療保障依約至 90 歲。`);
  text('dmHospital', money(fp * 10000) + '／次');
  text('dmCancer', money(fp * 12000) + '／次');
  text('dmCap', money(r.fc * 3.5) + '（主約總繳 × 3.5）');
+ for (const id of ['dmRiderCover','dmDay','dmMaterials','dmHospital','dmCancer','dmCap']) {
+   const element = $(id);
+   const parts = element.textContent.split(/([\d,]+(?= 元))/g);
+   element.replaceChildren(...parts.map((part, index) => {
+     if (index % 2 === 0) return part;
+     const amount = document.createElement('strong');
+     amount.className = 'dm-claim-amount';
+     amount.textContent = part;
+     return amount;
+   }));
+ }
  text('dmFg', money(r.fc));
  text('dmRider', money(r.rc));
  text('dmTotal', money(r.fc + r.rc));

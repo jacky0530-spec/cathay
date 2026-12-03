@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cathay-app-v88-medical-dm-bold';
+const CACHE_NAME = 'cathay-app-v89-medical-claims';
 const urlsToCache = [
   './',
   'index.html',
