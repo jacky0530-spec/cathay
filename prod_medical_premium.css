@@ -46,3 +46,8 @@
 .dm-phases #dmRiderTitle { margin: 14px 0 6px; color: #174f68; }
 .dm-phases #dmRiderCover { padding-inline-start: 1.4em; margin: 0 0 16px; line-height: 1.65; }
 .dm-phases #dmRiderCover li + li { margin-top: 6px; }
+
+.medical-premium .fg-product-name {
+  color: #174f9c;
+  font-weight: 750;
+}
