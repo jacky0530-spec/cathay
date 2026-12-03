@@ -28,6 +28,20 @@ function update(){try{
  const r=calculate(age,sex,term,fp,rider,rp);current=r;$('results').hidden=false;text('error','');
  text('riderAnnual',money(r.rows[0].rider));text('fgAnnual',money(r.annual));text('firstTotal',money(r.rows[0].rider+r.annual));text('riderLabel',(rider==='old'?'新真全意':'CV4')+' M'+rp);text('fgLabel',`${fp} 萬計畫，固定繳 ${term} 年`);
  document.querySelector('.timeline').style.setProperty('--paid',((r.paidAge-age)/(90-age)*100)+'%');
+ const riderName = rider === 'old' ? '新真全意' : '新實全心意 PLUS（CV4）';
+ const day = fp * 100;
+ text('dmProfile', `${age} 歲・${sex === 0 ? '男性' : '女性'}｜FG3 ${fp} 萬・${term} 年期 ＋ ${riderName} M${rp}`);
+ text('dmBefore', `${age} 歲起至約 ${r.paidAge} 歲繳清。搭配 ${riderName}，附約費率試算至 ${r.end} 歲。`);
+ text('dmRiderCover', rider === 'cv' ? `CV4 每次住院醫療費用限額 ${money(rp * 10000)}，與住院日額 ${money(rp * 100)}／日擇優。` : '新真全意的給付項目及限額請依所持保單的附約條款確認。');
+ text('dmDay', money(day) + '／日');
+ text('dmMaterials', `第 1～2 年每次 ${money(day * 5)}，第 3 年起每次 ${money(day * 10)}，繳費期間合計最多 10 次。`);
+ text('dmAfter', `約 ${r.paidAge} 歲起，FG3 繳費期滿後的醫療保障依約至 90 歲。`);
+ text('dmHospital', money(fp * 10000) + '／次');
+ text('dmCancer', money(fp * 12000) + '／次');
+ text('dmCap', money(r.fc * 3.5) + '（主約總繳 × 3.5）');
+ text('dmFg', money(r.fc));
+ text('dmRider', money(r.rc));
+ text('dmTotal', money(r.fc + r.rc));
  text('timelineCaption',`${age} 歲起算 · 約 ${r.paidAge} 歲繳清 FG3`);
  $('riderTrack').replaceChildren();$('fgTrack').replaceChildren();
  segment($('riderTrack'),term,'FG3 繳費期間，同期續繳附約','rider');segment($('riderTrack'),r.end+1-r.paidAge,'繳清後，附約仍續繳','after');const afterBlock=$('riderTrack').lastElementChild;const afterAmount=document.createElement('strong');afterAmount.textContent=money(r.after);afterBlock.append(afterAmount);const endMarker=document.createElement('span');endMarker.className='rider-end-marker';endMarker.textContent=`附約至 ${r.end} 歲`;endMarker.title=`本次費率表列至 ${r.end} 歲，實際續保截止日依契約。`;afterBlock.append(endMarker);afterBlock.setAttribute('aria-label',`倍愛繳費期滿後附約保費，${r.paidAge} 至 ${r.end} 歲，合計 ${money(r.after)}`);segment($('riderTrack'),90-r.end-1,'未列費率','unknown');
@@ -45,5 +59,10 @@ function update(){try{
  }catch(e){current=null;text('error',e.message);$('results').hidden=true}}
 form.addEventListener('input',update);form.addEventListener('change',update);form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('reset',e=>{e.preventDefault();defaults.forEach(([el,v])=>el.value=v);$('inspect').value=50;update()});$('inspect').addEventListener('input',snapshot);
 const age=$('age');age.addEventListener('focus',()=>age.select());age.addEventListener('click',()=>age.select());age.addEventListener('touchend',()=>requestAnimationFrame(()=>{if(document.activeElement===age)age.select()}));
-let closed=[];window.addEventListener('beforeprint',()=>{closed=[...document.querySelectorAll('details:not([open])')];closed.forEach(e=>e.open=true)});window.addEventListener('afterprint',()=>closed.forEach(e=>e.open=false));$('print').addEventListener('click',()=>window.print());update();
+let closed=[];window.addEventListener('beforeprint',()=>{closed=[...document.querySelectorAll('details:not([open])')];closed.forEach(e=>e.open=true)});window.addEventListener('afterprint',()=>closed.forEach(e=>e.open=false));$('print').addEventListener('click',()=>window.print());$('printDM').addEventListener('click', () => {
+  document.body.classList.add('print-medical-dm');
+  window.print();
+});
+window.addEventListener('afterprint', () => document.body.classList.remove('print-medical-dm'));
+update();
 })(typeof window==='undefined'?globalThis:window);
