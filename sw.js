@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cathay-app-v94-event-bonus-colors';
+const CACHE_NAME = 'cathay-app-v95-investment-comparison';
 const urlsToCache = [
   './',
   'index.html',
