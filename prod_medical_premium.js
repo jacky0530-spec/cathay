@@ -32,17 +32,35 @@ function update(){try{
  const day = fp * 100;
  text('dmProfile', `${age} 歲・${sex === 0 ? '男性' : '女性'}｜FG3 ${fp} 萬・${term} 年期 ＋ ${riderName} M${rp}`);
  text('dmBefore', `${age} 歲起至約 ${r.paidAge} 歲繳清。搭配 ${riderName}，附約費率試算至 ${r.end} 歲。`);
- text('dmRiderCover', rider === 'cv'
-   ? `新實全心意 PLUS：每次住院醫療費用限額 ${money(rp * 10000)}，每日住院經常費用限額 ${money(rp * 100)}；同次住院與住院日額 ${money(rp * 100)}／日擇優。`
-   : `新真全意：每日住院經常費用限額 ${money(rp * 100)}，每次住院醫療費用限額 ${money(rp * 10000)}，入住加護病房時該次住院限額提高為 2 倍。住院日額 ${money(rp === 10 ? 1300 : rp * 100)}／日，同次住院最高 365 日。門診手術實支每次限額 10,000 元，定額每次 1,000 元，每保單年度最多 6 次。實支與日／定額擇一申請。連續有效 3 年且無理賠、符合條款時，次一保單年度各項限額、日額及定額提高 20%。`);
+ const outpatient = money(10000 + rp * 500);
+ const riderBenefits = rider === 'cv' ? [
+   `住院實支：每日經常費用限額 ${money(rp * 100)}，每次住院醫療費用限額 ${money(rp * 10000)}。`,
+   `住院日額：${money(rp * 100)}／日，同次住院與實支擇優。`,
+   `門診手術、特定處置：各項每次限額 ${outpatient}，每次自負額 1,000 元，各項每保單年度限 6 次。`,
+   '加護或燒燙傷病房：符合條件時，該次住院醫療費用限額提高為 2 倍，病房期間每日經常費用限額亦提高為 2 倍（提高日數最多 30 日）。',
+   '重大住院慰問金：入住加護或燒燙傷病房，符合條件給付 6,000 元，同次住院限 1 次。',
+   `每年保險金給付總限額：${money(250000 + rp * 25000)}。`,
+   '符合條款所列未經健保給付情形時，實支按實際支付費用的 65% 計算，門診手術與特定處置另扣自負額，各項仍受約定限額限制。'
+ ] : [
+   `住院實支：每日經常費用限額 ${money(rp * 100)}，每次住院醫療費用限額 ${money(rp * 10000)}。入住加護病房時，該次住院醫療費用限額提高為 2 倍。`,
+   `住院日額：${money(rp === 10 ? 1300 : rp * 100)}／日。每日經常費用與住院日額各依同次住院最高 365 日規定辦理。`,
+   '門診手術：實支每次限額 10,000 元，定額每次 1,000 元，每保單年度最多 6 次。實支與日／定額擇一申請。',
+   '無理賠優惠：連續有效 3 年且無理賠，符合條款時，次一保單年度各項限額、日額及定額提高 20%。'
+ ];
+ text('dmRiderTitle', `${riderName} M${rp} 理賠重點`);
+ $('dmRiderCover').replaceChildren(...riderBenefits.map(benefit => {
+   const item = document.createElement('li');
+   item.textContent = benefit;
+   return item;
+ }));
  text('dmDay', money(day) + '／日');
  text('dmMaterials', `第 1～2 年每次 ${money(day * 5)}，第 3 年起每次 ${money(day * 10)}，繳費期間合計最多 10 次。`);
  text('dmAfter', `約 ${r.paidAge} 歲起，FG3 繳費期滿後的醫療保障依約至 90 歲。`);
  text('dmHospital', money(fp * 10000) + '／次');
  text('dmCancer', money(fp * 12000) + '／次');
  text('dmCap', money(r.fc * 3.5) + '（主約總繳 × 3.5）');
- for (const id of ['dmRiderCover','dmDay','dmMaterials','dmHospital','dmCancer','dmCap']) {
-   const element = $(id);
+ const benefitFields = ['dmDay','dmMaterials','dmHospital','dmCancer','dmCap'].map($);
+ for (const element of [...$('dmRiderCover').children, ...benefitFields]) {
    const parts = element.textContent.split(/([\d,]+(?= 元))/g);
    element.replaceChildren(...parts.map((part, index) => {
      if (index % 2 === 0) return part;
