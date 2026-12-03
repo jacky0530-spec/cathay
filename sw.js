@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cathay-app-v92-medical-product-name-large';
+const CACHE_NAME = 'cathay-app-v93-event-bonus-q1';
 const urlsToCache = [
   './',
   'index.html',
@@ -37,6 +37,7 @@ const urlsToCache = [
   'prod_invest_forever.html', 
   'prod_invest_full.html', 
   'event.html',
+  'event_bonus_q1.html',
   'event_rules.html', // 新增
   'calc_ah.html',     // 新增
 ];
