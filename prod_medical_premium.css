@@ -30,3 +30,13 @@
   .print-medical-dm .dm-phases { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .print-medical-dm .dm-totals { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+.dm-phases p,
+.dm-phases dt {
+  font-weight: 650;
+  color: #284b42;
+}
+.dm-phases #dmRiderCover {
+  font-weight: 750;
+  color: #174f68;
+}
