@@ -58,26 +58,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .matrix td,.matrix thead th{min-width:138px;padding:11px 8px}
 .comparison-intro{font-size:.87rem}
 }
-@page { size:A4 landscape; margin:8mm; }
-@media print {
-  body,body.site-nav-ready{background:#fff!important;padding:0!important}
-  .site-nav,.toolbar-btn,.filters,.hub-topbar,.hub-kicker,.hub-hero p,.hub-footer{display:none!important}
-  .hub-shell,.data-section{max-width:none;margin:0;padding:0;border:0;box-shadow:none}
-  .hub-hero.hub-hero--small{margin:0 0 2mm;padding:0;background:none;color:#253b4d;box-shadow:none}
-  .hub-hero::before,.hub-hero::after{display:none}
-  .hub-hero h1{font-size:14pt;color:#253b4d;margin:0}
-  .hub-hero h1 br{display:none}
-  .notice,.note-panel,.hint{font-size:8pt;line-height:1.3;margin:2mm 0;padding:1.5mm}
-  .table-scroll{overflow:visible;border-radius:0}
-  .matrix{width:100%;min-width:0;font-size:8pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  .matrix :is(th,td){position:static!important;min-width:0!important;max-width:none!important;padding:.8mm 1mm;line-height:1.25;overflow-wrap:anywhere}
-  .matrix :is(.row-label,.section-row th,.benefit-amount,.claim-limit>strong,.denture-row strong,.claim-free-badge,.claim-free-badge b){font-size:inherit}
-  .matrix :is(.name-small,.row-label small,.claim-limit small){font-size:7pt;margin:0}
-  .matrix .benefit-lines,.matrix .benefit-line,.matrix .claim-limit{gap:1px 4px}
-  .matrix thead{display:table-header-group}
-  .matrix tr{break-inside:avoid}
-}
-
 /* 比較表 v1.2：日額分段顯示與三年無理賠重點 */
 .matrix .benefit-lines{display:grid;gap:6px;text-align:center;min-width:0}
 .matrix .benefit-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 9px;line-height:1.55}
@@ -97,6 +77,28 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .matrix .denture-row th.row-label{border-left:4px solid #bf8727;font-size:1rem}
 .matrix .denture-row strong{white-space:nowrap;font-size:1rem}
 .matrix .denture-row .higher-limit{color:#86320f;text-decoration:underline;text-underline-offset:3px}
+@page { size:A4 portrait; margin:6mm; }
+@media print {
+  body,body.site-nav-ready{background:#fff!important;padding:0!important}
+  .site-nav,.toolbar,.filters,.hub-topbar,.hub-kicker,.hub-hero p,.hub-footer,.note-panel{display:none!important}
+  .hub-shell,.data-section{width:auto;max-width:none;margin:0;padding:0;border:0;box-shadow:none}
+  .hub-hero.hub-hero--small{margin:0 0 1mm;padding:0;background:none;color:#253b4d;box-shadow:none;border:0}
+  .hub-hero::before,.hub-hero::after{display:none}
+  .hub-hero h1{font-size:12pt;color:#253b4d;margin:0;line-height:1.15}
+  .hub-hero h1 br{display:none}
+  .notice,.hint{font-size:6.5pt;line-height:1.2;margin:1mm 0;padding:1mm}
+  .table-scroll{overflow:visible;border-radius:0}
+  .matrix{width:100%;min-width:0;table-layout:fixed;font-size:7pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .matrix caption{padding:1mm!important;font-size:6pt!important;line-height:1.2}
+  .matrix :is(th,td){position:static!important;min-width:0!important;max-width:none!important;padding:.55mm .65mm;line-height:1.18;overflow-wrap:anywhere}
+  .matrix thead .row-label{width:23%}
+  .matrix :is(.row-label,.section-row th,.benefit-amount,.claim-limit>strong,.denture-row strong,.claim-free-badge,.claim-free-badge b){font-size:inherit}
+  .matrix :is(.name-small,.row-label small,.claim-limit small,.uncertain){font-size:6pt;margin:0;line-height:1.15}
+  .matrix :is(.benefit-lines,.benefit-line,.claim-limit,.claim-free-badge){gap:0 2px;line-height:1.18}
+  .matrix .claim-free-badge{padding:0 2px;white-space:normal}
+  .matrix thead{display:table-header-group}
+  .matrix tr{break-inside:avoid}
+}
 </style>
 <script type="module" src="hub-usage.mjs"></script>
 </head>
