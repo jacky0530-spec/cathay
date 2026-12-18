@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cathay-app-v96-event-bonus-v5';
+const CACHE_NAME = 'cathay-app-v97-dianshi';
 const urlsToCache = [
   './',
   'index.html',
@@ -23,6 +23,8 @@ const urlsToCache = [
   'calc_combo.html',  // 新增
   'calc_retire.html', // 新增
   'products.html',
+  'prod_dianshi.html',
+  'prod_dianshi.js',
   'prod_overflow_love.html',   // 新增
   'prod_accident.html',
   'prod_accident_history.html', 

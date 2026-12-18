@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>實支實付附約 × 點實成金</title>
+<link rel="stylesheet" href="hub-ui.css">
+<script type="module" src="auth.js"></script>
+<script defer src="prod_dianshi.js"></script>
+<style>
+.quote-panel { background:white; border:1px solid #d4e4db; border-radius:16px; padding:20px; margin:16px 0; }
+.quote-fields,.quote-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:14px; }
+.quote-fields label { display:grid; gap:5px; font-weight:650; }
+.quote-fields select,button { font:inherit; padding:9px; border:1px solid #9cbfb0; border-radius:8px; background:white; }
+.quote-grid article { padding:12px 16px; background:#e8f4ee; border-radius:10px; }
+.quote-grid article p { margin:.4em 0; }
+.amount { display:block; color:#17583d; font-size:1.4rem; }
+.claim { color:#a22727; }
+.timeline-label { padding:12px; background:#deedf8; color:#153e63; border-radius:8px; font-weight:750; }
+.quote-table { overflow:auto; } table { border-collapse:collapse; width:100%; } th,td { text-align:right; padding:8px; border-bottom:1px solid #d4e4db; white-space:nowrap; }
+@media print { #quote,#print,.hub-topbar,nav { display:none!important; } .quote-panel { break-inside:avoid; } }
+</style>
+</head>
+<body class="hub-page">
+<main class="hub-shell">
+<header class="hub-topbar"><a href="products.html">返回商品選單</a></header>
+<h1>實支實付附約 × 點實成金</h1>
+<form id="quote" class="quote-panel quote-fields">
+<label>實支啟動年齡<select id="start"><option value="65">65 歲（FPA）</option><option value="75">75 歲（FPC）</option></select></label>
+<label>主約繳費年期<select id="term"><option>10</option><option>20</option><option>30</option></select></label>
+<label>投保保險年齡<select id="age"></select></label>
+<label>性別<select id="sex"><option value="0">男性</option><option value="1">女性</option></select></label>
+<label>主約計畫（萬元）<select id="plan"><option>10</option><option>20</option><option>30</option></select></label>
+<label>實支實付附約<select id="rider"><option value="cv">新實全心意 PLUS</option><option value="old">新真全意</option></select></label>
+<label>附約計畫<select id="riderPlan"><option value="10">M10</option><option value="20">M20</option><option value="30">M30</option></select></label>
+</form>
+<section class="quote-panel">
+<h2>醫療保障與保費一覽</h2><p id="scenario"></p><button id="print" type="button">列印／儲存 PDF</button>
+<div class="quote-grid">
+<article><p>首年主附約合計<strong class="amount" id="first"></strong></p></article>
+<article><p>點實成金固定年繳<strong class="amount" id="annual"></strong></p></article>
+<article><p>點實成金總繳<strong class="amount" id="mainTotal"></strong></p></article>
+<article><p>附約表列期間總繳<strong class="amount" id="riderTotal"></strong></p></article>
+<article><p>主約繳清後附約保費<strong class="amount" id="after"></strong></p></article>
+<article><p>主附約預估總繳<strong class="amount" id="total"></strong></p></article>
+</div>
+<h3>繳費與實支保障時間軸</h3><p class="timeline-label" id="milestones"></p><p id="cutoff"></p>
+<div class="quote-grid">
+<article><h3>實支啟動前</h3><p>住院日額 <strong class="claim" id="day"></strong>／日。加護或燒燙傷病房另依住院日額與符合條件的日數給付。</p></article>
+<article><h3>實支啟動後</h3><p>住院實支與日額擇優。每次住院實支限額 <strong class="claim" id="hospital"></strong>，符合條款的癌症住院 <strong class="claim" id="cancer"></strong>。</p><p>門診手術每次限額 <strong class="claim" id="surgery"></strong>，符合條款的癌症門診手術 <strong class="claim" id="cancerSurgery"></strong>。門診手術與特定處置各依條款每年限 6 次。</p></article>
+<article><h3>全期重點</h3><p>指定醫材每次 <strong class="claim" id="materials"></strong>，終身限 10 次。重大疾病 <strong class="claim" id="major"></strong>，終身限 1 次，符合條款可豁免續期保費。</p><p>主約醫療保險金在啟動前、後各有 <strong class="claim" id="limit"></strong> 累計上限。</p></article>
+<article><h3>所選實支實付附約</h3><p>每次住院醫療費用限額 <strong class="claim" id="riderHospital"></strong>。住院日額 <strong class="claim" id="riderDay"></strong>／日。給付方式、限額與適用條件依附約。</p></article>
+</div>
+<p>年繳標準費率試算，未計折減、回饋及未來費率調整。附約搭配與續保資格須依核保及條款確認。實支給付依損害填補原則。資料依提供的點實成金年繳費率表與業務員須知。</p>
+</section>
+<details class="quote-panel"><summary>逐年保費明細</summary><div class="quote-table"><table><thead><tr><th>保險年齡</th><th>主約年繳</th><th>附約年繳</th><th>累計合計</th></tr></thead><tbody id="years"></tbody></table></div></details>
+</main></body></html>
