@@ -22,22 +22,28 @@
         select,input { width:100%; min-height:44px; color:#183d30; background:#fafcfb; border:1px solid #a9c2b4; border-radius:8px; padding:8px; font:inherit; }
         :focus-visible { outline:3px solid #c7831c; outline-offset:2px; }
         .xb9-note { color:#805215; font-size:.8rem; }
-        .results { color:white; background:#104f3a; display:flex; flex-direction:column; justify-content:center; }
-        .results h2 { color:#daf0df; }
-        .result { padding:10px 0; }
-        .result + .result { border-top:1px solid #59806f; }
+        .results { color:#24354b; background:#fff; border:1px solid #d5e3db; display:flex; flex-direction:column; justify-content:center; }
+        .results h2 { color:#24354b; }
+        .result { padding:10px 12px; border-radius:10px; }
+        .result + .result { margin-top:8px; }
+        .result-super { color:#18477f; background:#eaf3ff; }
+        .result-peace { color:#754407; background:#fff2dc; }
         .result strong { font-size:clamp(1.65rem,3vw,2.4rem); font-variant-numeric:tabular-nums; }
         .result small { font-size:.88rem; }
         .table-scroll { overflow-x:auto; background:white; border:1px solid #ccdcd3; border-radius:14px; }
         .comparison-table { border-collapse:separate; border-spacing:0; width:100%; min-width:730px; font-size:.93rem; }
-        .comparison-table th { background:#17543f; color:white; padding:13px 10px; }
+        .comparison-table th { background:#e8edf2; color:#24354b; padding:13px 10px; }
+        .comparison-table .heading-super { background:#d7e9ff; color:#18477f; }
+        .comparison-table .heading-peace { background:#ffe6bb; color:#754407; }
+        .comparison-table .column-super { background:#f1f7ff; }
+        .comparison-table .column-peace { background:#fff9ee; }
         .renewal-age { display:inline-block; padding:0 5px; border:1px solid #b74242; border-radius:4px; background:#fff1ed; color:#982626; font-weight:750; white-space:nowrap; }
         .comparison-table td { padding:11px 14px; border-bottom:1px solid #dce6df; }
         .comparison-table td + td { border-left:1px solid #e2ece5; }
-        .category-row td { background:#dfede4; color:#24563e; font-weight:750; }
+        .category-row td { background:#eae4f7; color:#503873; font-weight:750; }
         .comparison-table td:nth-child(2),.comparison-table td:nth-child(3) { text-align:center; }
-        .explain-cell { background:#f8faf8; font-size:.88rem; }
-        .val-super,.explain-highlight { color:#116140; font-weight:750; }
+        .explain-cell { background:#f7f8fa; font-size:.88rem; }
+        .val-super,.explain-highlight { color:#18477f; font-weight:750; }
         .sub-label,.tag-none { color:#597066; font-size:.82rem; }
         .sub-label { display:block; }
         .crown-icon { font-size:.8rem; }
@@ -49,7 +55,7 @@
             .workspace { grid-template-columns:1fr; }
             .results { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
             .results h2 { grid-column:1/-1; margin:0; }
-            .result + .result { border:0; }
+            .result + .result { margin-top:0; }
             .scroll-hint { display:block; font-size:.8rem; color:#536d60; }
         }
         @media(max-width:510px) {
@@ -71,7 +77,7 @@
             .table-scroll { overflow:visible; border-radius:0; }
             .comparison-table { width:100%; min-width:0; table-layout:fixed; font-size:8pt; line-height:1.24; }
             .comparison-table th, .comparison-table td { padding:.85mm 1.25mm; overflow-wrap:anywhere; }
-            .comparison-table th { color:#203c32; background:#dfede4; }
+            .comparison-table { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
             .comparison-table thead { display:table-header-group; }
             .comparison-table tr, .sources { break-inside:avoid; }
             .comparison-table .sub-label, .comparison-table .tag-none,
@@ -135,8 +141,8 @@
         </div>
     </section>
     <section class="results"><h2>預估年繳保費</h2>
-        <div class="result">超全方位傷害附約<br><strong id="summarySuper"></strong> <small>元／年</small></div>
-        <div class="result">平安傷害附約（推估）<br><strong id="summaryPeace"></strong> <small>元／年</small></div>
+        <div class="result result-super">超全方位傷害附約<br><strong id="summarySuper"></strong> <small>元／年</small></div>
+        <div class="result result-peace">平安傷害附約（推估）<br><strong id="summaryPeace"></strong> <small>元／年</small></div>
     </section>
     </div>
     <div class="comparison-heading">
@@ -146,11 +152,17 @@
     <p class="scroll-hint">左右滑動可查看完整比較說明。</p>
     <div class="table-scroll" role="region" aria-label="保障項目比較" tabindex="0">
     <table class="comparison-table">
+        <colgroup>
+            <col>
+            <col class="column-super">
+            <col class="column-peace">
+            <col>
+        </colgroup>
         <thead>
             <tr>
                 <th width="20%">保障項目</th>
-                <th width="25%">超全方位傷害附約<br>(新/推薦) <span class="renewal-age">續保到 75 歲</span></th>
-                <th width="22%">平安傷害附約<br>(舊/對照) <span class="renewal-age">續保到 70 歲</span></th>
+                <th width="25%" class="heading-super">超全方位傷害附約<br>(新/推薦) <span class="renewal-age">續保到 75 歲</span></th>
+                <th width="22%" class="heading-peace">平安傷害附約<br>(舊/對照) <span class="renewal-age">續保到 70 歲</span></th>
                 <th width="33%">比較說明 (整合行銷亮點)</th>
             </tr>
         </thead>
@@ -209,7 +221,7 @@
             <tr>
                 <td>第 1 級失能 (2%) <span class="sub-label">植物人/雙目失明等</span></td>
                 <td><span id="val_living_1_super" class="val-super"></span> <span class="crown-icon">👑</span> /月</td>
-                <td rowspan="6" style="vertical-align: middle; text-align: center; background: #fafafa;">
+                <td rowspan="6" style="vertical-align: middle; text-align: center;">
                     <span class="tag-none">無給付</span>
                 </td>
                 <td rowspan="6" class="explain-cell" style="vertical-align: top;">
