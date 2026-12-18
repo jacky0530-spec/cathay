@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cathay-app-v100-dianshi-activation';
+const CACHE_NAME = 'cathay-app-v101-dm-contrast';
 const urlsToCache = [
   './',
   'index.html',
