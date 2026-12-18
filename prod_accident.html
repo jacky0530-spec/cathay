@@ -349,7 +349,7 @@
             </tr>
 
             <tr class="total-row">
-                <td>預估年繳總保費</td>
+                <td>預估年繳總保費<span class="sub-label" id="premiumOccupation"></span></td>
                 <td>
                     <span id="total_super">0</span> 元
                 </td>
@@ -462,6 +462,9 @@
     }
 
     function updateAll() {
+        const occupation = document.getElementById('occupationClass');
+        document.getElementById('premiumOccupation').textContent =
+            '職業類別｜' + occupation.selectedOptions[0].textContent;
         calculatePremium();
         
         let deathAmtWan = parseFloat(document.getElementById('deathBenefit').value) || 0; 
