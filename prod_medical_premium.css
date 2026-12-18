@@ -53,5 +53,6 @@
   font-weight: 900;
 }
 
-/* Keep product names legible on the dark summary banner. */
+/* Use light product names on both dark banners. */
+.medical-premium .hero .fg-product-name,
 .medical-premium .dm-title .fg-product-name { color: #fff; }

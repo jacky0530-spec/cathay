@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cathay-app-v101-dm-contrast';
+const CACHE_NAME = 'cathay-app-v102-hero-contrast';
 const urlsToCache = [
   './',
   'index.html',
