@@ -55,6 +55,28 @@
             .calculator-wrapper { grid-template-columns:1fr; }
             .comparison-table { min-width:660px; }
         }
+        .comparison-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+        .comparison-heading h2 { margin:0; }
+        .print-comparison { padding:8px 12px; border:1px solid #a9c2b4; border-radius:8px; background:white; color:#17543f; font:inherit; cursor:pointer; }
+
+        @page { size:A4 portrait; margin:8mm; }
+        @media print {
+            body, body.site-nav-ready { background:white; padding:0 !important; }
+            .site-nav, .back, .workspace, .print-comparison, .scroll-hint { display:none !important; }
+            .container { width:100%; max-width:none; margin:0; padding:0; }
+            h1 { font-size:14pt; margin:0 0 2mm; }
+            .comparison-heading { margin-bottom:2mm; }
+            .comparison-heading h2 { font-size:10pt; }
+            .table-scroll { overflow:visible; border-radius:0; }
+            .comparison-table { width:100%; min-width:0; table-layout:fixed; font-size:8pt; line-height:1.24; }
+            .comparison-table th, .comparison-table td { padding:.85mm 1.25mm; overflow-wrap:anywhere; }
+            .comparison-table th { color:#203c32; background:#dfede4; }
+            .comparison-table thead { display:table-header-group; }
+            .comparison-table tr, .sources { break-inside:avoid; }
+            .comparison-table .sub-label, .comparison-table .tag-none,
+            .comparison-table .crown-icon, .comparison-table .tag-cheaper { font-size:7pt; }
+            .sources { font-size:7pt; line-height:1.25; margin:2mm 0 0; }
+        }
     </style>
 <script type="module" src="hub-usage.mjs"></script>
 </head>
@@ -116,7 +138,10 @@
         <div class="result">平安傷害附約（推估）<br><strong id="summaryPeace"></strong> <small>元／年</small></div>
     </section>
     </div>
-    <h2>保障項目比較</h2>
+    <div class="comparison-heading">
+        <h2>保障項目比較</h2>
+        <button class="print-comparison" type="button">列印 A4／存成 PDF</button>
+    </div>
     <p class="scroll-hint">左右滑動可查看完整比較說明。</p>
     <div class="table-scroll" role="region" aria-label="保障項目比較" tabindex="0">
     <table class="comparison-table">
@@ -470,6 +495,7 @@
     }
 
     updateAll();
+    document.querySelector('.print-comparison').addEventListener('click', () => window.print());
 </script>
 
 </body>
