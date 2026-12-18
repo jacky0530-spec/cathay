@@ -13,7 +13,7 @@ function calculate(age,sex,term,fgPlan,rider,riderPlan,start=65){
  let rc=0,fc=0,after=0;const rows=[];
  for(let a=age;a<=95;a++){
   const rate=a>end?null:(rider==='cv'?CV[Math.floor(a/5)][col]:OLD[a<15?0:Math.min(12,Math.floor(a/5)-2)][col]);
-  const fg=a<paidAge?annual:0;rc+=rate??0;fc+=fg;if(a>=paidAge)after+=rate??0;
+  const fg=a<paidAge?annual:0;rc+=rate??0;fc+=fg;if(a>=start)after+=rate??0;
   rows.push({age:a,rider:rate,fg,rc,fc});
  }
  return {rows,annual,end,paidAge,after,rc,fc};
@@ -101,12 +101,14 @@ function update(){try{
  text('dmTotal', money(r.fc + r.rc));
  text('timelineCaption',`${age} 歲起算 · 約 ${r.paidAge} 歲繳清 點實成金`);
  $('riderTrack').replaceChildren();$('fgTrack').replaceChildren();
- segment($('riderTrack'),term,'點實成金 繳費期間，同期續繳附約','rider');segment($('riderTrack'),r.end+1-r.paidAge,'繳清後，附約仍續繳','after');const afterBlock=$('riderTrack').lastElementChild;const afterAmount=document.createElement('strong');afterAmount.textContent=money(r.after);afterBlock.append(afterAmount);const endMarker=document.createElement('span');endMarker.className='rider-end-marker';endMarker.textContent=`附約至 ${r.end} 歲`;endMarker.title=`本次費率表列至 ${r.end} 歲，實際續保截止日依契約。`;afterBlock.append(endMarker);afterBlock.setAttribute('aria-label',`點實成金繳費期滿後附約保費，${r.paidAge} 至 ${r.end} 歲，合計 ${money(r.after)}`);segment($('riderTrack'),95-r.end-1,'未列費率','unknown');
+ segment($('riderTrack'),term,'主約繳費期間，同期續繳附約','rider');
+ if(start>r.paidAge) segment($('riderTrack'),start-r.paidAge,'主約已繳清，實支尚未啟動','paid');
+ segment($('riderTrack'),r.end+1-start,start+' 歲實支啟動後附約保費','after');const afterBlock=$('riderTrack').lastElementChild;const afterAmount=document.createElement('strong');afterAmount.textContent=money(r.after);afterBlock.append(afterAmount);const endMarker=document.createElement('span');endMarker.className='rider-end-marker';endMarker.textContent=`附約至 ${r.end} 歲`;endMarker.title=`本次費率表列至 ${r.end} 歲，實際續保截止日依契約。`;afterBlock.append(endMarker);afterBlock.setAttribute('aria-label',`點實成金實支啟動後附約保費，${start} 至 ${r.end} 歲，合計 ${money(r.after)}`);segment($('riderTrack'),95-r.end-1,'未列費率','unknown');
  segment($('fgTrack'),term,`固定年繳 ${money(r.annual)}`,'fg');if (start > r.paidAge) segment($('fgTrack'),start-r.paidAge,'繳清後，實支尚未啟動','paid');
  segment($('fgTrack'),95-start,start+' 歲啟動實支','rider');
  for(const id of ['startAge','fgStart'])text(id,age+' 歲');for(const id of ['paidAge','fgPaid'])text(id,r.paidAge+' 歲');
  text('riderTimelineNote',`表內列至 ${r.end} 歲，本次計入 ${r.end-age+1} 筆年繳保費；之後不估算。`);text('fgTimelineNote',`第 1～${term} 年繳費，約 ${r.paidAge} 歲繳費期滿。保障期間與繳費期間分開看。`);
- text('afterTotal',money(r.after));text('afterNote',`從 ${r.paidAge} 歲至 ${r.end} 歲，合計 ${r.end-r.paidAge+1} 筆附約保費；已包含在附約總額內，不再重複加計。`);
+ text('afterTotal',money(r.after));text('afterNote',`從 ${start} 歲至 ${r.end} 歲，合計 ${r.end-start+1} 筆附約保費；已包含在附約總額內，不再重複加計。`);
  text('timelineFgTotal',money(r.fc));
  text('riderTotal',money(r.rc));text('fgTotal',money(r.fc));text('combinedTotal',money(r.rc+r.fc));
  $('inspect').min=age;$('inspect').value=Math.max(age,Number($('inspect').value));snapshot();
