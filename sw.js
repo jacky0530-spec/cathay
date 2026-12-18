@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cathay-app-v98-dianshi-parity';
+const CACHE_NAME = 'cathay-app-v99-dianshi-refresh';
 const urlsToCache = [
   './',
   'index.html',
@@ -73,7 +73,7 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match(event.request)));
     return;
   }
-  if (url.origin === self.location.origin && url.pathname.endsWith('/products.html')) {
+  if (url.origin === self.location.origin && (url.pathname.endsWith('/products.html') || url.pathname.endsWith('/prod_dianshi.html'))) {
     event.respondWith(fetch(event.request).then(response => {
       if (response.ok) {
         const copy = response.clone();
