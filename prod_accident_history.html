@@ -27,21 +27,26 @@
 .matrix th,.matrix td{border-right:1px solid #e2ebe4;border-bottom:1px solid #e2ebe4;padding:13px 11px;vertical-align:middle}
 .matrix th:last-child,.matrix td:last-child{border-right:none}
 .matrix thead th{position:sticky;top:0;z-index:3;background:#0a6b44;color:#fff;font-size:.89rem;min-width:150px;text-align:center;line-height:1.5}
-.matrix thead .row-label{z-index:5;left:0;min-width:197px;text-align:left}
+.matrix thead .row-label{z-index:5;left:0;min-width:197px;text-align:left;background:#dfe8ee;color:#253b4d}
 .matrix th.row-label{position:sticky;left:0;z-index:2;background:#f2f9f4;text-align:left;font-size:.88rem;font-weight:750;min-width:197px;max-width:250px;box-shadow:3px 0 8px rgba(18,67,39,.04)}
 .matrix .row-label small{display:block;font-size:.73rem;font-weight:450;line-height:1.45;margin-top:7px;color:#627a68}
 .matrix td{text-align:center;min-width:145px;line-height:1.55;font-weight:625;white-space:normal}
-.matrix tr:not(.section-row):nth-child(even) td{background:#fbfdfb}
-.matrix tr:hover td{background:#f1f8f2}
-.matrix .section-row th{position:static;background:#d8eadd;text-align:left;font-size:.91rem;color:#175c3c;letter-spacing:.02em;padding:11px 13px;border-right:0}
+.matrix .section-row th{position:static;background:#e5eaf1;text-align:left;font-size:.91rem;color:#31465b;letter-spacing:.02em;padding:11px 13px;border-right:0}
 .matrix .section-row th:first-child{position:sticky;left:0;z-index:2}
 .matrix .none{color:#899b91;font-weight:450}
 .matrix .uncertain{font-size:.78rem;color:#a34a31;font-weight:650}
-.matrix [data-product="5"]{background:#f3fbf5;font-weight:740}
-.matrix thead [data-product="5"]{background:#085136}
+.matrix [data-product="0"]{--product-dark:#59447f;--product-light:#f4eefb}
+.matrix [data-product="1"]{--product-dark:#8a4d15;--product-light:#fff3e2}
+.matrix [data-product="2"]{--product-dark:#245584;--product-light:#edf5ff}
+.matrix [data-product="3"]{--product-dark:#1c625f;--product-light:#eaf8f6}
+.matrix [data-product="4"]{--product-dark:#883f56;--product-light:#fff0f4}
+.matrix [data-product="5"]{--product-dark:#245938;--product-light:#eef8ed}
+.matrix thead [data-product]{background:var(--product-dark)}
+.matrix td[data-product]{background:var(--product-light)}
+.matrix tr:hover td[data-product]{box-shadow:inset 0 0 0 100vmax rgb(0 0 0 / 3%)}
 .matrix .product-col.is-hidden{display:none}
 .matrix thead th.is-hidden{display:none}
-.matrix .name-small{display:block;font-weight:450;font-size:.72rem;color:#d3f2e0;margin-top:2px}
+.matrix .name-small{display:block;font-weight:450;font-size:.72rem;color:inherit;margin-top:2px}
 .hint{font-size:.8rem;color:#5a7666;line-height:1.75;margin:10px 0}
 .note-panel{background:#f4f8f5;border:1px solid #dfebe3;border-radius:15px;padding:17px 19px;font-size:.86rem;line-height:1.85;color:#435f4e}
 .note-panel strong{color:#0a6a41}
@@ -53,7 +58,25 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .matrix td,.matrix thead th{min-width:138px;padding:11px 8px}
 .comparison-intro{font-size:.87rem}
 }
-@media print{.site-nav,.toolbar-btn,.filters,.hub-topbar{display:none!important}body{background:#fff!important}.hub-shell{max-width:none;padding:0}.table-scroll{overflow:visible}.matrix{min-width:0;font-size:9px}.matrix td,.matrix th{min-width:0!important;padding:5px}.matrix .row-label{position:static!important}.matrix .section-row th{position:static!important}.data-section{box-shadow:none;border:0} }
+@page { size:A4 landscape; margin:8mm; }
+@media print {
+  body,body.site-nav-ready{background:#fff!important;padding:0!important}
+  .site-nav,.toolbar-btn,.filters,.hub-topbar,.hub-kicker,.hub-hero p,.hub-footer{display:none!important}
+  .hub-shell,.data-section{max-width:none;margin:0;padding:0;border:0;box-shadow:none}
+  .hub-hero.hub-hero--small{margin:0 0 2mm;padding:0;background:none;color:#253b4d;box-shadow:none}
+  .hub-hero::before,.hub-hero::after{display:none}
+  .hub-hero h1{font-size:14pt;color:#253b4d;margin:0}
+  .hub-hero h1 br{display:none}
+  .notice,.note-panel,.hint{font-size:8pt;line-height:1.3;margin:2mm 0;padding:1.5mm}
+  .table-scroll{overflow:visible;border-radius:0}
+  .matrix{width:100%;min-width:0;font-size:8pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .matrix :is(th,td){position:static!important;min-width:0!important;max-width:none!important;padding:.8mm 1mm;line-height:1.25;overflow-wrap:anywhere}
+  .matrix :is(.row-label,.section-row th,.benefit-amount,.claim-limit>strong,.denture-row strong,.claim-free-badge,.claim-free-badge b){font-size:inherit}
+  .matrix :is(.name-small,.row-label small,.claim-limit small){font-size:7pt;margin:0}
+  .matrix .benefit-lines,.matrix .benefit-line,.matrix .claim-limit{gap:1px 4px}
+  .matrix thead{display:table-header-group}
+  .matrix tr{break-inside:avoid}
+}
 
 /* 比較表 v1.2：日額分段顯示與三年無理賠重點 */
 .matrix .benefit-lines{display:grid;gap:6px;text-align:center;min-width:0}
@@ -90,7 +113,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 </section>
 <div class="notice" role="note"><strong>資料性質：</strong>本表是使用者提供的歷史教材圖片重製，不代表現行銷售或正式契約權益。年繳保費依各商品附約費率計算，金平安採 3 萬元傷害醫療限額，全方位系列採 10 萬元。遇圖片遮擋、雙數值或未註明的條件均保留標記，請以商品條款、投保規則與正式費率核對。</div>
 <div class="data-section">
- <div class="toolbar"><h2>六款商品橫向對照</h2><button type="button" class="toolbar-btn" onclick="resetProducts()">顯示全部商品</button></div>
+ <div class="toolbar"><h2>六款商品橫向對照</h2><div><button type="button" class="toolbar-btn" onclick="resetProducts()">顯示全部商品</button> <button type="button" class="toolbar-btn" onclick="window.print()">列印 A4／存成 PDF</button></div></div>
  <details class="filters"><summary>選擇顯示的商品（可自訂比較欄位）</summary><div class="filter-options"><label class="filter-pill"><input type="checkbox" data-toggle-col="0" checked><span>新－傷害給付（新傷特）</span></label><label class="filter-pill"><input type="checkbox" data-toggle-col="1" checked><span>金－平安附約</span></label><label class="filter-pill"><input type="checkbox" data-toggle-col="2" checked><span>全方位</span></label><label class="filter-pill"><input type="checkbox" data-toggle-col="3" checked><span>新全方位</span></label><label class="filter-pill"><input type="checkbox" data-toggle-col="4" checked><span>真／好全方位</span></label><label class="filter-pill"><input type="checkbox" data-toggle-col="5" checked><span>超全方位</span></label></div><p class="hint">至少保留一款；手機或平板可左右滑動表格，最左側「給付項目」會固定，便於逐項比較。</p></details>
  <div class="table-scroll" role="region" aria-label="六款意外險商品保障比較表（可橫向捲動）" tabindex="0">
  <table class="matrix"><caption style="text-align:left;padding:12px;color:#537061;font-size:.8rem">圖片來源：國泰人壽意外型商品彙整表（使用者提供截圖）｜保費按各附約費率表試算</caption>
