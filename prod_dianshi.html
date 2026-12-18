@@ -1,57 +1,11 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>實支實付附約 × 點實成金</title>
-<link rel="stylesheet" href="hub-ui.css">
-<script type="module" src="auth.js"></script>
-<script defer src="prod_dianshi.js"></script>
-<style>
-.quote-panel { background:white; border:1px solid #d4e4db; border-radius:16px; padding:20px; margin:16px 0; }
-.quote-fields,.quote-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:14px; }
-.quote-fields label { display:grid; gap:5px; font-weight:650; }
-.quote-fields select,button { font:inherit; padding:9px; border:1px solid #9cbfb0; border-radius:8px; background:white; }
-.quote-grid article { padding:12px 16px; background:#e8f4ee; border-radius:10px; }
-.quote-grid article p { margin:.4em 0; }
-.amount { display:block; color:#17583d; font-size:1.4rem; }
-.claim { color:#a22727; }
-.timeline-label { padding:12px; background:#deedf8; color:#153e63; border-radius:8px; font-weight:750; }
-.quote-table { overflow:auto; } table { border-collapse:collapse; width:100%; } th,td { text-align:right; padding:8px; border-bottom:1px solid #d4e4db; white-space:nowrap; }
-@media print { #quote,#print,.hub-topbar,nav { display:none!important; } .quote-panel { break-inside:avoid; } }
-</style>
-</head>
-<body class="hub-page">
-<main class="hub-shell">
-<header class="hub-topbar"><a href="products.html">返回商品選單</a></header>
-<h1>實支實付附約 × 點實成金</h1>
-<form id="quote" class="quote-panel quote-fields">
-<label>實支啟動年齡<select id="start"><option value="65">65 歲（FPA）</option><option value="75">75 歲（FPC）</option></select></label>
-<label>主約繳費年期<select id="term"><option>10</option><option>20</option><option>30</option></select></label>
-<label>投保保險年齡<select id="age"></select></label>
-<label>性別<select id="sex"><option value="0">男性</option><option value="1">女性</option></select></label>
-<label>主約計畫（萬元）<select id="plan"><option>10</option><option>20</option><option>30</option></select></label>
-<label>實支實付附約<select id="rider"><option value="cv">新實全心意 PLUS</option><option value="old">新真全意</option></select></label>
-<label>附約計畫<select id="riderPlan"><option value="10">M10</option><option value="20">M20</option><option value="30">M30</option></select></label>
-</form>
-<section class="quote-panel">
-<h2>醫療保障與保費一覽</h2><p id="scenario"></p><button id="print" type="button">列印／儲存 PDF</button>
-<div class="quote-grid">
-<article><p>首年主附約合計<strong class="amount" id="first"></strong></p></article>
-<article><p>點實成金固定年繳<strong class="amount" id="annual"></strong></p></article>
-<article><p>點實成金總繳<strong class="amount" id="mainTotal"></strong></p></article>
-<article><p>附約表列期間總繳<strong class="amount" id="riderTotal"></strong></p></article>
-<article><p>主約繳清後附約保費<strong class="amount" id="after"></strong></p></article>
-<article><p>主附約預估總繳<strong class="amount" id="total"></strong></p></article>
+<!doctype html><html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>實支實付附約與點實成金｜保費互動試算</title><link rel="stylesheet" href="hub-ui.css"><link rel="stylesheet" href="prod_medical_premium.css?v=10"><script type="module" src="auth.js"></script><script defer src="prod_dianshi.js?v=2"></script></head><body class="hub-page"><main class="hub-shell medical-premium"><header class="hub-topbar"><strong>國泰雲端學習站 · 醫療保費規劃</strong><a href="products.html">返回商品選單</a></header><section class="hero"><span>MEDICAL PREMIUM TIMELINE</span><h1>現在繳多少，<br>繳清後還要準備多少？</h1><p>實支實付附約 × <span class="fg-product-name">點實成金</span>（A 型）｜沿著年齡，看懂兩種繳費方式。</p></section><form id="premiumForm" class="panel controls"><div class="heading"><h2>設定比較條件</h2><button type="reset">恢復示範條件</button></div><div class="fields"><label>實支啟動年齡<select id="activation"><option value="65">65 歲（FPA）</option><option value="75">75 歲（FPC）</option></select></label><label>起算保險年齡<input id="age" type="text" inputmode="numeric" value="40" autocomplete="off"></label><label>性別<select id="sex"><option value="0">男性</option><option value="1">女性</option></select></label><label>點實成金繳費年期<select id="term"><option value="10">10 年</option><option value="20" selected>20 年</option><option value="30">30 年</option></select></label><label>點實成金計畫<select id="fgPlan"><option value="10">10 萬</option><option value="20">20 萬</option><option value="30">30 萬</option></select></label><label>實支實付附約<select id="rider"><option value="old">新真全意（圖片費率）</option><option value="cv">新實全心意 PLUS</option></select></label><label>附約計畫<select id="riderPlan"><option value="10">M10</option><option value="20">M20</option><option value="30">M30</option></select></label></div><p>投保年齡上限為實支啟動年齡減去繳費年期。附約依表列費率估算。</p><p id="error" role="alert"></p></form><div id="results"><section class="dm-sheet" aria-labelledby="dmTitle">
+<header class="dm-title"><div><h2 id="dmTitle">醫療保障與保費一覽</h2><p id="dmProfile"></p></div><button type="button" id="printDM">列印／儲存 DM</button></header><section class="kpis" aria-live="polite"><article><span>附約起算首年</span><strong id="riderAnnual"></strong><small id="riderLabel"></small></article><article><span>點實成金固定年繳</span><strong id="fgAnnual"></strong><small id="fgLabel"></small></article><article><span>首年搭配合計</span><strong id="firstTotal"></strong><small>保費加總，不代表保障可重複理賠</small></article></section><section class="panel"><div class="heading"><h2>兩條繳費時間軸</h2><span id="timelineCaption"></span></div><div class="timeline"><div class="timeline-heading"><h3>實支實付附約</h3></div><div class="track" id="riderTrack"></div><div class="axis"><span id="startAge"></span><span id="paidAge"></span><span>95 歲</span></div><p id="riderTimelineNote"></p><div class="timeline-heading"><h3><span class="fg-product-name">點實成金</span></h3><div class="timeline-total fg-total" aria-live="polite"><span>點實成金總繳保費</span><strong id="timelineFgTotal"></strong></div></div><div class="track" id="fgTrack"></div><div class="axis"><span id="fgStart"></span><span id="fgPaid"></span><span>95 歲</span></div><p id="fgTimelineNote"></p><p id="activationNote"></p></div><div class="focus"><span>點實成金繳費期滿後，附約仍需準備的保費</span><strong id="afterTotal"></strong><p id="afterNote"></p></div></section><div class="dm-phases" aria-label="保障階段">
+<article><h3>實支啟動前</h3><p id="dmBefore"></p><h4 id="dmRiderTitle"></h4><ul id="dmRiderCover"></ul>
+<dl><dt><span class="fg-product-name">點實成金</span> 住院日額</dt><dd id="dmDay"></dd><dt>符合條款的醫材補助</dt><dd id="dmMaterials"></dd><dt>啟動前醫療保險金累計上限</dt><dd id="dmBeforeCap"></dd><dt>重大疾病</dt><dd id="dmMajor"></dd></dl></article>
+<article><h3>實支啟動後</h3><p id="dmAfter"></p>
+<dl><dt>每次住院醫療費用限額</dt><dd id="dmHospital"></dd><dt>符合條款的癌症住院限額</dt><dd id="dmCancer"></dd><dt>門診手術實支</dt><dd id="dmSurgery"></dd><dt>特定處置</dt><dd id="dmProcedure"></dd><dt>啟動後醫療保險金累計給付上限</dt><dd id="dmCap"></dd></dl>
+<p>住院實支與住院日額擇優給付。</p></article>
 </div>
-<h3>繳費與實支保障時間軸</h3><p class="timeline-label" id="milestones"></p><p id="cutoff"></p>
-<div class="quote-grid">
-<article><h3>實支啟動前</h3><p>住院日額 <strong class="claim" id="day"></strong>／日。加護或燒燙傷病房另依住院日額與符合條件的日數給付。</p></article>
-<article><h3>實支啟動後</h3><p>住院實支與日額擇優。每次住院實支限額 <strong class="claim" id="hospital"></strong>，符合條款的癌症住院 <strong class="claim" id="cancer"></strong>。</p><p>門診手術每次限額 <strong class="claim" id="surgery"></strong>，符合條款的癌症門診手術 <strong class="claim" id="cancerSurgery"></strong>。門診手術與特定處置各依條款每年限 6 次。</p></article>
-<article><h3>全期重點</h3><p>指定醫材每次 <strong class="claim" id="materials"></strong>，終身限 10 次。重大疾病 <strong class="claim" id="major"></strong>，終身限 1 次，符合條款可豁免續期保費。</p><p>主約醫療保險金在啟動前、後各有 <strong class="claim" id="limit"></strong> 累計上限。</p></article>
-<article><h3>所選實支實付附約</h3><p>每次住院醫療費用限額 <strong class="claim" id="riderHospital"></strong>。住院日額 <strong class="claim" id="riderDay"></strong>／日。給付方式、限額與適用條件依附約。</p></article>
-</div>
-<p>年繳標準費率試算，未計折減、回饋及未來費率調整。附約搭配與續保資格須依核保及條款確認。實支給付依損害填補原則。資料依提供的點實成金年繳費率表與業務員須知。</p>
-</section>
-<details class="quote-panel"><summary>逐年保費明細</summary><div class="quote-table"><table><thead><tr><th>保險年齡</th><th>主約年繳</th><th>附約年繳</th><th>累計合計</th></tr></thead><tbody id="years"></tbody></table></div></details>
-</main></body></html>
+<div class="dm-totals"><p>點實成金總繳 <strong id="dmFg"></strong></p><p>附約表列期間總繳 <strong id="dmRider"></strong></p><p>主附約預估合計 <strong id="dmTotal"></strong></p></div>
+<p class="dm-foot">附約保費按目前費率表推估，續保時可能調整。保障與給付以各契約條款為準，同一費用依損害填補原則辦理。</p>
+</section><section class="panel"><h2>拖曳年齡，看當年保費</h2><label for="inspect">查看 <output id="inspectAge">50</output> 歲</label><input type="range" id="inspect" min="50" max="95" value="50"><div id="snapshot" class="snapshot" aria-live="polite"></div></section><section class="panel"><div class="heading"><h2>累計保費比較</h2><button type="button" id="print">列印／儲存 PDF</button></div><p class="legend"><span>● 附約</span><span>● 點實成金</span></p><div id="chart"></div><div class="totals"><p>附約已列費率期間總額<strong id="riderTotal"></strong></p><p>點實成金完整繳費總額<strong id="fgTotal"></strong></p><p>兩者搭配預估總額<strong id="combinedTotal"></strong></p></div><p>附約採本次費率表逐年推估，實際續保費率可能調整；表內末齡之後標示「未列費率」，不視為免費保障。</p></section><section class="panel"><details><summary>逐年保費與累計明細</summary><div class="table-wrap"><table><thead><tr><th>起算年齡</th><th>附約年繳</th><th><span class="fg-product-name">點實成金</span> 年繳</th><th>兩者當年合計</th><th>附約累計</th><th><span class="fg-product-name">點實成金</span> 累計</th></tr></thead><tbody id="rows"></tbody></table></div></details></section></div><section class="panel notes"><h2>資料與計算說明</h2><p>新真全意採您上傳的年繳費率圖片，0～14 歲同一級距，末級距 70～75 歲；CV4 採本次 PDF 第 1 頁標準費率，0～79 歲每五歲一級距，80 歲另列。計入起算年齡至表內最後年齡的每一筆年度保費；例如 50～75 歲含首尾共 26 筆，實際續保截止日仍需核對契約。</p><p>主約依提供的 FPA／FPC 年繳費率表試算，按所選年期計入 10、20 或 30 筆保費。繳清與實支啟動依所選條件分別標示。</p><p>本頁專注保費比較。年期與年繳費率固定不表示不同商品保障相同，繳費期滿也不是保險期間屆滿。未計外溢折減、核保加費、主約搭配成本或未來費率調整；不以費率推算可投保資格，不把附約保費算入 <span class="fg-product-name">點實成金</span> 的給付基礎。數值僅供內部教育試算。</p></section><footer class="hub-footer">保費互動試算 v1.0 · 2026-11-29</footer></main><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>

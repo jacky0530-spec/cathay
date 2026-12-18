@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cathay-app-v97-dianshi';
+const CACHE_NAME = 'cathay-app-v98-dianshi-parity';
 const urlsToCache = [
   './',
   'index.html',
