@@ -56,3 +56,6 @@
 /* Use light product names on both dark banners. */
 .medical-premium .hero .fg-product-name,
 .medical-premium .dm-title .fg-product-name { color: #fff; }
+
+.medical-premium .unknown { flex-direction: column; color: #31493d; overflow-wrap: anywhere; }
+.medical-premium .unknown strong { font-size: clamp(.75rem, 1.5vw, 1.2rem); }

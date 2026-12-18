@@ -10,13 +10,16 @@ function calculate(age,sex,term,fgPlan,rider,riderPlan,start=65){
    throw Error(table ? '此組合投保年齡為 0～'+(table.length-1)+' 歲。' : '請選擇有效啟動年齡及年期。');
  if(![0,1].includes(sex)||![10,20,30].includes(fgPlan)||![10,20,30].includes(riderPlan)||!['old','cv'].includes(rider))throw Error('請選擇有效計畫。');
  const end=rider==='old'?75:80,paidAge=age+term,annual=table[age][(fgPlan/10-1)*2+sex],col=(riderPlan/10-1)*2+sex;
+ const rateAt = a => rider === 'cv' ? CV[Math.floor(a / 5)][col] : OLD[a < 15 ? 0 : Math.min(12, Math.floor(a / 5) - 2)][col];
+ const assumedAnnual = rateAt(end);
+ const assumedTotal = assumedAnnual * (95 - end);
  let rc=0,fc=0,after=0;const rows=[];
  for(let a=age;a<=95;a++){
-  const rate=a>end?null:(rider==='cv'?CV[Math.floor(a/5)][col]:OLD[a<15?0:Math.min(12,Math.floor(a/5)-2)][col]);
+  const rate = a > end ? null : rateAt(a);
   const fg=a<paidAge?annual:0;rc+=rate??0;fc+=fg;if(a>=start)after+=rate??0;
-  rows.push({age:a,rider:rate,fg,rc,fc});
+  rows.push({age:a,rider:rate,fg,rc,fc,assumed: a > end ? assumedAnnual : 0});
  }
- return {rows,annual,end,paidAge,after,rc,fc};
+ return {rows,annual,end,paidAge,after,rc,fc,assumedAnnual,assumedTotal};
 }
 root.MedicalPremiumMath={calculate,FG,CV,OLD};if(typeof module!=='undefined')module.exports=root.MedicalPremiumMath;if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id),money=n=>Math.round(n).toLocaleString('zh-TW')+' 元',form=$('premiumForm');let current;
@@ -41,7 +44,7 @@ function setNamedText(element, value) {
 }
 function text(id, value) { setNamedText($(id), value); }
 function segment(el,years,label,kind,total){const x=document.createElement('div');x.className=kind;x.style.flex=years+' 0 0';setNamedText(x,label);x.title=label;el.append(x)}
-function snapshot(){if(!current)return;const a=Number($('inspect').value),row=current.rows.find(r=>r.age===a);text('inspectAge',a);text('snapshot',`附約：${row.rider===null?'費率表未列':money(row.rider)}　｜　點實成金：${row.fg?money(row.fg):'已繳清，0 元'}　｜　已列費率累計合計：${money(row.rc+row.fc)}`)}
+function snapshot(){if(!current)return;const a=Number($('inspect').value),row=current.rows.find(r=>r.age===a);text('inspectAge',a);text('snapshot',`附約：${row.assumed ? money(row.assumed)+'（假設）' : money(row.rider)}　｜　點實成金：${row.fg?money(row.fg):'已繳清，0 元'}　｜　已列費率累計合計：${money(row.rc+row.fc)}`)}
 function update(){try{
  const raw=String($('age').value).trim();if(!/^\d+$/.test(raw))throw Error('請輸入整數保險年齡。');
  const age=Number(raw),sex=Number($('sex').value),term=Number($('term').value),rider=$('rider').value,fp=Number($('fgPlan').value),rp=Number($('riderPlan').value);
@@ -103,11 +106,15 @@ function update(){try{
  $('riderTrack').replaceChildren();$('fgTrack').replaceChildren();
  segment($('riderTrack'),term,'主約繳費期間，同期續繳附約','rider');
  if(start>r.paidAge) segment($('riderTrack'),start-r.paidAge,'主約已繳清，實支尚未啟動','paid');
- segment($('riderTrack'),r.end+1-start,start+' 歲實支啟動後附約保費','after');const afterBlock=$('riderTrack').lastElementChild;const afterAmount=document.createElement('strong');afterAmount.textContent=money(r.after);afterBlock.append(afterAmount);const endMarker=document.createElement('span');endMarker.className='rider-end-marker';endMarker.textContent=`附約至 ${r.end} 歲`;endMarker.title=`本次費率表列至 ${r.end} 歲，實際續保截止日依契約。`;afterBlock.append(endMarker);afterBlock.setAttribute('aria-label',`點實成金實支啟動後附約保費，${start} 至 ${r.end} 歲，合計 ${money(r.after)}`);segment($('riderTrack'),95-r.end-1,'未列費率','unknown');
+ segment($('riderTrack'),r.end+1-start,start+' 歲實支啟動後附約保費','after');const afterBlock=$('riderTrack').lastElementChild;const afterAmount=document.createElement('strong');afterAmount.textContent=money(r.after);afterBlock.append(afterAmount);const endMarker=document.createElement('span');endMarker.className='rider-end-marker';endMarker.textContent=`費率表至 ${r.end} 歲`;endMarker.title=`本次費率表列至 ${r.end} 歲，實際續保截止日依契約。`;afterBlock.append(endMarker);afterBlock.setAttribute('aria-label',`點實成金實支啟動後附約保費，${start} 至 ${r.end} 歲，合計 ${money(r.after)}`);
+ segment($('riderTrack'), 95 - r.end - 1, '假設保費', 'unknown');
+ const assumptionAmount = document.createElement('strong');
+ assumptionAmount.textContent = money(r.assumedTotal);
+ $('riderTrack').lastElementChild.append(assumptionAmount);
  segment($('fgTrack'),term,`固定年繳 ${money(r.annual)}`,'fg');if (start > r.paidAge) segment($('fgTrack'),start-r.paidAge,'繳清後，實支尚未啟動','paid');
  segment($('fgTrack'),95-start,start+' 歲啟動實支','rider');
  for(const id of ['startAge','fgStart'])text(id,age+' 歲');for(const id of ['paidAge','fgPaid'])text(id,r.paidAge+' 歲');
- text('riderTimelineNote',`表內列至 ${r.end} 歲，本次計入 ${r.end-age+1} 筆年繳保費；之後不估算。`);text('fgTimelineNote',`第 1～${term} 年繳費，約 ${r.paidAge} 歲繳費期滿。保障期間與繳費期間分開看。`);
+ text('riderTimelineNote',`表內列至 ${r.end} 歲，本次計入 ${r.end-age+1} 筆年繳保費。從 ${r.end+1} 至 95 歲（含），以 ${r.end} 歲年繳 ${money(r.assumedAnnual)} × ${95-r.end} 年，假設保費共 ${money(r.assumedTotal)}。含假設的附約合計 ${money(r.rc+r.assumedTotal)}。實際續保年齡與保費依契約及適用費率。`);text('fgTimelineNote',`第 1～${term} 年繳費，約 ${r.paidAge} 歲繳費期滿。保障期間與繳費期間分開看。`);
  text('afterTotal',money(r.after));text('afterNote',`從 ${start} 歲至 ${r.end} 歲，合計 ${r.end-start+1} 筆附約保費；已包含在附約總額內，不再重複加計。`);
  text('timelineFgTotal',money(r.fc));
  text('riderTotal',money(r.rc));text('fgTotal',money(r.fc));text('combinedTotal',money(r.rc+r.fc));
@@ -115,7 +122,7 @@ function update(){try{
  const max=Math.max(r.rc,r.fc,1),x=a=>50+(a-age)/(95-age)*700,y=v=>240-v/max*190;
  const path=key=>r.rows.filter(row=>key!=='rc'||row.age<=r.end).map((row,i)=>(i?'L':'M')+x(row.age).toFixed(2)+','+y(row[key]).toFixed(2)).join(' ');
  $('chart').innerHTML=`<svg viewBox="0 0 800 290" role="img" aria-label="累計保費比較：附約 ${r.rc} 元，點實成金 ${r.fc} 元"><path d="M50 40V240H750" stroke="#bfd2c7" fill="none"/><text x="50" y="25">累計保費（最高 ${Math.round(max/10000)} 萬元）</text><path d="${path('rc')}" stroke="#2b75a4" stroke-width="4" fill="none"/><path d="${path('fc')}" stroke="#16805b" stroke-width="4" fill="none"/><text x="50" y="270">${age} 歲</text><text x="${x(r.paidAge)}" y="270">${r.paidAge} 歲繳清</text><text x="700" y="270">95 歲</text></svg>`;
- $('rows').replaceChildren();for(const row of r.rows){const tr=document.createElement('tr');if(row.age===r.paidAge)tr.className='boundary';for(const value of [row.age+' 歲',row.rider===null?'未列費率':money(row.rider),money(row.fg),row.rider===null?'僅 點實成金：'+money(row.fg):money(row.rider+row.fg),money(row.rc)+(row.rider===null?'（截至 '+r.end+' 歲）':''),money(row.fc)]){const td=document.createElement('td');setNamedText(td,value);tr.append(td)}$('rows').append(tr)}
+ $('rows').replaceChildren();for(const row of r.rows){const tr=document.createElement('tr');if(row.age===r.paidAge)tr.className='boundary';for(const value of [row.age+' 歲',row.assumed ? money(row.assumed)+'（假設）' : money(row.rider),money(row.fg),money((row.rider ?? row.assumed) + row.fg) + (row.assumed ? '（含假設）' : ''),money(row.rc)+(row.rider===null?'（截至 '+r.end+' 歲）':''),money(row.fc)]){const td=document.createElement('td');setNamedText(td,value);tr.append(td)}$('rows').append(tr)}
  }catch(e){current=null;text('error',e.message);$('results').hidden=true}}
 form.addEventListener('input',update);form.addEventListener('change',update);form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('reset',e=>{e.preventDefault();defaults.forEach(([el,v])=>el.value=v);$('inspect').value=50;update()});$('inspect').addEventListener('input',snapshot);
 const age=$('age');age.addEventListener('focus',()=>age.select());age.addEventListener('click',()=>age.select());age.addEventListener('touchend',()=>requestAnimationFrame(()=>{if(document.activeElement===age)age.select()}));
