@@ -32,7 +32,7 @@ window.addEventListener('message', async event => {
     const pinned = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
     const numbersOnly = event.data.mode === 'numbers';
     const canvas = await prepareImage(event.data.image);
-    worker = await Tesseract.createWorker(numbersOnly ? 'eng' : 'chi_tra+eng', 1, {workerPath: pinned + 'worker.min.js'});
+    worker = await Tesseract.createWorker(numbersOnly ? 'eng' : 'chi_tra+eng', 1, {workerPath: pinned + 'worker.min.js', cacheMethod:'none'});
     await worker.setParameters({
       tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
       preserve_interword_spaces: '1',

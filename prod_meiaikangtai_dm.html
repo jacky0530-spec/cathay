@@ -42,11 +42,12 @@ main{--ink:#153e3e}
   <h2>建議書截圖製作傳承 PDF</h2>
   <p>貼上或選擇建議書的表格截圖，建議包含欄名、年度及幣別。辨識在瀏覽器內執行。核對辨識原文與截圖後，將正確數字填入對應欄位。</p>
   <label>選擇截圖<input id="sourceImage" type="file" accept="image/*"></label>
-  <textarea id="pasteImage" rows="2" placeholder="點此貼上截圖" aria-label="貼上截圖"></textarea>
+  <p><button type="button" id="readClipboard">貼上剪貼簿圖片</button></p>
+  <label>或在下方貼上截圖<textarea id="pasteImage" rows="2" placeholder="按 Ctrl＋V／⌘＋V，或用系統的貼上選單"></textarea></label>
   <img id="imagePreview" alt="建議書截圖預覽" hidden>
   <label>辨識模式<select id="scanMode"><option value="numbers">表格數字（建議只截金額與年度）</option><option value="text">中文與數字（含欄名）</option></select></label>
   <p>小字較多時，可先在 PDF 放大，只截需要核對的幾欄或幾列。若原 PDF 能選取文字，可直接貼到辨識原文欄。</p>
-  <p><button type="button" id="recognize" disabled>辨識截圖文字</button></p>
+  <p><button type="button" id="recognize">辨識截圖文字</button></p>
   <p id="scanStatus" role="status"></p>
   <label>辨識原文（核對用）<textarea id="scanText" rows="5" placeholder="也可貼上從 PDF 複製的文字"></textarea></label>
   <h3>確認 PDF 欄位</h3>
