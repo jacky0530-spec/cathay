@@ -18,6 +18,9 @@ main{--ink:#153e3e}
 .editor img{display:block;max-width:100%;height:auto;cursor:crosshair}
 .selection-box{position:absolute;box-sizing:border-box;border:2px solid #147b62;background:#15a88524;pointer-events:none}
 .editor [hidden]{display:none}
+.summary-table{width:100%;border-collapse:collapse;margin:8px 0}
+.summary-table :is(th,td){text-align:left;border-bottom:1px solid #dce9e4;padding:8px}
+.summary-table td{text-align:right;font-variant-numeric:tabular-nums}
 .sheet{max-width:800px;color:var(--ink);font-size:14px;line-height:1.45}
 .sheet h1{font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;margin:.35em 0}
 .sheet h2{font-size:1.1em;margin:0 0 .35em;color:#165548}
@@ -54,10 +57,16 @@ main{--ink:#153e3e}
     </div>
     <button type="button" id="clearSelection">清除選取</button>
   </div>
-  <label>辨識模式<select id="scanMode"><option value="cell">單格金額</option><option value="numbers">表格數字（建議只截金額與年度）</option><option value="text">中文與數字（含欄名）</option></select></label>
+  <label>辨識模式<select id="scanMode"><option value="benefits">WWB／WWC 整張利益分析表</option><option value="cell">單格金額</option><option value="numbers">表格數字（建議只截金額與年度）</option><option value="text">中文與數字（含欄名）</option></select></label>
+  <p>使用整張模式前，請先在下方選擇 6 年或 8 年繳費年期，並使用美元版 WWB／WWC 建議書。</p>
   <p>小字較多時，可先在 PDF 放大，只截需要核對的幾欄或幾列。若原 PDF 能選取文字，可直接貼到辨識原文欄。</p>
   <p><button type="button" id="recognize">辨識截圖文字</button></p>
   <p id="scanStatus" role="status"></p>
+  <section id="benefitSummary" hidden>
+    <h3>利益摘要（美元，請與原圖核對）</h3>
+    <table class="summary-table"><thead><tr><th scope="col">欄位</th><th scope="col">金額</th></tr></thead><tbody id="benefitRows"></tbody></table>
+    <p>基本保額與表定年繳保費請依建議書上方商品摘要確認。</p>
+  </section>
   <label>辨識原文（核對用）<textarea id="scanText" rows="5" placeholder="也可貼上從 PDF 複製的文字"></textarea></label>
   <h3>確認 PDF 欄位</h3>
   <div class="fields">
@@ -129,6 +138,7 @@ function showPreview(file) {
   byId('imageSelection').hidden = false;
   clearSelection();
   scanText.value = '';
+  byId('benefitSummary').hidden=true;
   recognize.disabled = Boolean(workerFrame);
   scanStatus.textContent = '截圖已載入。';
 }
@@ -227,6 +237,8 @@ recognize.addEventListener('click', () => {
   }
   const image = sourceImage;
   const mode = byId('scanMode').value;
+  const term = Number(editor.querySelector('[data-field=term]').value);
+  byId('benefitSummary').hidden = true;
   if (mode === 'cell' && !crop) {
     scanStatus.textContent = '請先在截圖上點金額的兩個對角。整張辨識可切換模式。';
     return;
@@ -237,9 +249,9 @@ recognize.addEventListener('click', () => {
   frame.hidden = true;
   frame.title = '截圖文字辨識';
   frame.setAttribute('sandbox', 'allow-scripts');
-  frame.src = 'prod_meiaikangtai_ocr.html?v=cell';
+  frame.src = 'prod_meiaikangtai_ocr.html?v=benefits';
   const selectedCrop = mode === 'cell' ? crop : null;
-  frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'scan',image,mode,crop:selectedCrop}, '*'), {once:true});
+  frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'scan',image,mode,term,crop:selectedCrop}, '*'), {once:true});
   workerFrame = frame;
   scanTimer = setTimeout(() => finishScan('辨識逾時。可直接對照截圖填寫，或再試一次。'), 90000);
   document.body.append(frame);
@@ -247,7 +259,31 @@ recognize.addEventListener('click', () => {
 
 window.addEventListener('message', event => {
   if (!workerFrame || event.source !== workerFrame.contentWindow) return;
-  if (event.data?.type === 'scan-complete' && typeof event.data.text === 'string') {
+  if (event.data?.type === 'benefits-complete') {
+    const values = event.data.values;
+    if (!values || !Object.values(values).some(Number.isFinite)) {
+      finishScan('未能可靠定位表格或年度。請使用清晰、未裁掉表格左右邊框的截圖。');
+      return;
+    }
+    const term = event.data.term;
+    const labels = {
+      annual:'折減後年繳保費（第 1 年實繳）',
+      paid3:'第 3 年累計實繳保費',
+      death3:'第 3 年預估身故保險金',
+      paidEnd:`第 ${term} 年累計實繳保費`,
+      deathEnd:`第 ${term} 年預估身故保險金`,
+      cashEnd:`第 ${term} 年預估保單現金值及增值回饋合計`
+    };
+    const rows = byId('benefitRows');
+    rows.replaceChildren();
+    for (const [field,label] of Object.entries(labels)) {
+      const row = rows.insertRow();
+      row.insertCell().textContent = label;
+      row.insertCell().textContent = Number.isFinite(values[field]) ? values[field].toLocaleString('zh-TW', {maximumFractionDigits:2}) : '待核對';
+    }
+    byId('benefitSummary').hidden = false;
+    finishScan('已擷取利益摘要。請核對原圖金額、年度與幣別，再填入 PDF。');
+  } else if (event.data?.type === 'scan-complete'  && typeof event.data.text === 'string') {
     scanText.value = event.data.text;
     finishScan(scanText.value.trim() ? '辨識完成，請核對原圖並填入 PDF 欄位。' : '未讀到文字，可對照截圖填寫欄位。');
   } else if (event.data?.type === 'scan-error') {
