@@ -28,7 +28,8 @@ function ensureHubUsageTracker() {
 
 // --- 2. 核心設定 (HTTPS REST API) ---
 const FIREBASE_URL = "https://cathay-app-5889a-default-rtdb.firebaseio.com";
-const AUTO_LOGOUT_MINUTES = 30; 
+const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_EXPIRY_KEY = "currentSessionExpiresAt";
 
 function generateUUID() {
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -42,23 +43,40 @@ window.doLogout = function(needConfirm = true) {
     if (needConfirm && !confirm("確定要登出系統嗎？")) { return; }
     localStorage.removeItem('currentUser');
     localStorage.removeItem('currentSession');
+    localStorage.removeItem(SESSION_EXPIRY_KEY);
     location.reload(); 
 }
 
-function setupAutoLogout() {
+function sessionExpiry() {
+    const stored = localStorage.getItem(SESSION_EXPIRY_KEY);
+    if (stored !== null) return Number(stored) || 0;
+
+    // Give existing sessions a deadline on their first visit after the update.
+    const expiresAt = Date.now() + SESSION_DURATION_MS;
+    localStorage.setItem(SESSION_EXPIRY_KEY, String(expiresAt));
+    return expiresAt;
+}
+
+function watchSessionExpiry(session, expiresAt) {
     let timer;
-    function resetTimer() {
+    function checkExpiry() {
         clearTimeout(timer);
-        timer = setTimeout(() => {
-            alert("您已閒置超過 " + AUTO_LOGOUT_MINUTES + " 分鐘，系統自動登出。");
-            window.doLogout(false); 
-        }, AUTO_LOGOUT_MINUTES * 60 * 1000);
+        if (localStorage.getItem('currentSession') !== session) {
+            location.reload();
+            return;
+        }
+        const remaining = expiresAt - Date.now();
+        if (remaining <= 0) {
+            window.doLogout(false);
+            return;
+        }
+        timer = setTimeout(checkExpiry, remaining);
     }
-    window.onload = resetTimer;
-    document.onmousemove = resetTimer;
-    document.onkeypress = resetTimer;
-    document.ontouchstart = resetTimer;
-    document.onclick = resetTimer;
+    window.addEventListener('pageshow', checkExpiry);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkExpiry();
+    });
+    checkExpiry();
 }
 
 // --- 4. 主要流程 (🌟 關鍵修正：等待網頁載入完畢才執行) ---
@@ -69,8 +87,13 @@ document.addEventListener("DOMContentLoaded", async function() {
     if (!localUser || !localSession) {
         await performLogin();
     } else {
+        const expiresAt = sessionExpiry();
+        if (expiresAt <= Date.now()) {
+            window.doLogout(false);
+            return;
+        }
         showContent();        // 顯示畫面
-        setupAutoLogout();    // 啟動閒置偵測
+        watchSessionExpiry(localSession, expiresAt);
         buildNavigation();    // 產生底部選單
         ensureHubUsageTracker(); // 主動載入最新版使用追蹤
     }
@@ -126,7 +149,7 @@ function renderLoginScreen() {
           </div>
         </div>
         <h1 class="auth-login-heading" id="auth-login-heading">登入後才能瀏覽</h1>
-        <p class="auth-login-help">請輸入您的密碼／專屬授權碼。驗證成功後，本裝置會保留登入狀態；閒置 30 分鐘會自動登出。</p>
+        <p class="auth-login-help">請輸入您的密碼／專屬授權碼。驗證成功後，本裝置會保留登入狀態 7 天，期滿需重新登入。</p>
         <label class="auth-login-label" for="auth-login-code">密碼</label>
         <div class="auth-login-field">
           <input id="auth-login-code" class="auth-login-input" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" enterkeyhint="go" required aria-describedby="auth-login-status">
@@ -216,6 +239,7 @@ async function performLogin() {
             }).catch(e => console.log("寫入紀錄失敗，但允許登入"));
 
             localStorage.setItem('currentUser', inputCode);
+            localStorage.setItem(SESSION_EXPIRY_KEY, String(Date.now() + SESSION_DURATION_MS));
             localStorage.setItem('currentSession', newSessionID);
             status.className = 'auth-login-status is-ok';
             status.textContent = '驗證成功，正在進入…';
