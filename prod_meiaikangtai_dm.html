@@ -44,6 +44,8 @@ main{--ink:#153e3e}
   <label>選擇截圖<input id="sourceImage" type="file" accept="image/*"></label>
   <textarea id="pasteImage" rows="2" placeholder="點此貼上截圖" aria-label="貼上截圖"></textarea>
   <img id="imagePreview" alt="建議書截圖預覽" hidden>
+  <label>辨識模式<select id="scanMode"><option value="numbers">表格數字（建議只截金額與年度）</option><option value="text">中文與數字（含欄名）</option></select></label>
+  <p>小字較多時，可先在 PDF 放大，只截需要核對的幾欄或幾列。若原 PDF 能選取文字，可直接貼到辨識原文欄。</p>
   <p><button type="button" id="recognize" disabled>辨識截圖文字</button></p>
   <p id="scanStatus" role="status"></p>
   <label>辨識原文（核對用）<textarea id="scanText" rows="5" placeholder="也可貼上從 PDF 複製的文字"></textarea></label>
@@ -86,5 +88,5 @@ main{--ink:#153e3e}
   <footer><p data-value="assumptions"></p><p>依輸入的建議書資料整理。預估值受宣告利率及匯率影響，實際給付及豁免以保單條款為準。</p></footer>
 </article>
 </main>
-<script src="prod_meiaikangtai_dm.js" defer></script>
+<script src="prod_meiaikangtai_dm.js?v=table defer></script>
 </body></html>

@@ -16,6 +16,7 @@ function showPreview(file) {
     status.textContent = '請選擇圖片格式的 PDF 截圖。';
     return;
   }
+  if (workerFrame) finishScan("");
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   sourceImage = file;
   previewUrl = URL.createObjectURL(file);
@@ -51,8 +52,9 @@ recognize.addEventListener('click', () => {
   frame.hidden = true;
   frame.title = '截圖文字辨識';
   frame.setAttribute('sandbox', 'allow-scripts');
-  frame.src = 'prod_meiaikangtai_ocr.html';
-  frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'scan',image}, '*'), {once:true});
+  frame.src = 'prod_meiaikangtai_ocr.html?v=table';
+  const mode = byId('scanMode').value;
+  frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'scan',image,mode}, '*'), {once:true});
   workerFrame = frame;
   scanTimer = setTimeout(() => finishScan('辨識逾時。可直接對照截圖填寫，或再試一次。'), 90000);
   document.body.append(frame);

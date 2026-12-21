@@ -3,13 +3,42 @@
 <title>建議書截圖辨識</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
+async function prepareImage(file) {
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  try {
+    image.src = url;
+    await image.decode();
+    const width = image.naturalWidth, height = image.naturalHeight;
+    const scale = Math.min(3, 3600 / Math.max(width,height), Math.sqrt(8000000 / (width * height)));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext('2d', {alpha:false});
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 window.addEventListener('message', async event => {
   if (event.source !== parent || event.data?.type !== 'scan' || !(event.data.image instanceof Blob)) return;
   let worker;
   try {
     const pinned = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
-    worker = await Tesseract.createWorker('chi_tra+eng', 1, {workerPath: pinned + 'worker.min.js'});
-    const {data} = await worker.recognize(event.data.image);
+    const numbersOnly = event.data.mode === 'numbers';
+    const canvas = await prepareImage(event.data.image);
+    worker = await Tesseract.createWorker(numbersOnly ? 'eng' : 'chi_tra+eng', 1, {workerPath: pinned + 'worker.min.js'});
+    await worker.setParameters({
+      tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
+      preserve_interword_spaces: '1',
+      ...(numbersOnly ? {tessedit_char_whitelist:'0123456789,.()-+% '} : {})
+    });
+    const {data} = await worker.recognize(canvas);
     parent.postMessage({type:'scan-complete', text:data.text}, event.origin);
   } catch {
     parent.postMessage({type:'scan-error'}, event.origin);
