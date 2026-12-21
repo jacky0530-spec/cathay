@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>建議書截圖辨識</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+window.addEventListener('message', async event => {
+  if (event.source !== parent || event.data?.type !== 'scan' || !(event.data.image instanceof Blob)) return;
+  let worker;
+  try {
+    const pinned = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
+    worker = await Tesseract.createWorker('chi_tra+eng', 1, {workerPath: pinned + 'worker.min.js'});
+    const {data} = await worker.recognize(event.data.image);
+    parent.postMessage({type:'scan-complete', text:data.text}, event.origin);
+  } catch {
+    parent.postMessage({type:'scan-error'}, event.origin);
+  } finally {
+    if (worker) await worker.terminate();
+  }
+});
+</script>

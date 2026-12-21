@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美愛康泰｜家庭傳承 PDF</title>
+<link rel="stylesheet" href="hub-ui.css">
+<script type="module" src="auth.js"></script>
+<style>
+main{--ink:#153e3e}
+.editor,.sheet{background:white;border:1px solid #c8dbd5;border-radius:14px;margin:16px auto;padding:clamp(16px,3vw,32px)}
+.editor label{display:grid;gap:5px}
+.editor :is(input,select,textarea,button){font:inherit;padding:8px;border:1px solid #a8c4b9;border-radius:8px;min-width:0}
+.editor button{background:#174f46;color:white;cursor:pointer}
+.editor button:disabled{opacity:.55}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.editor img{display:block;max-width:100%;max-height:55vh;margin:12px 0}
+.editor [hidden]{display:none}
+.sheet{max-width:800px;color:var(--ink);font-size:14px;line-height:1.45}
+.sheet h1{font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;margin:.35em 0}
+.sheet h2{font-size:1.1em;margin:0 0 .35em;color:#165548}
+.sheet p{margin:.3em 0}
+.sheet header{border-bottom:3px solid #247568;padding-bottom:8px}
+.sheet section{margin-top:9px;padding:8px 11px;background:#edf6f2;border-left:3px solid #438679}
+.sheet section:nth-of-type(3){background:#fbf1df;border-color:#b3762b}
+.sheet footer{font-size:.86em;border-top:1px solid #b6d0c6;margin-top:9px;padding-top:6px}
+.value{font-weight:800;overflow-wrap:anywhere}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  body,body.site-nav-ready{background:white!important;padding:0!important}
+  .site-nav,.hub-topbar,.editor{display:none!important}
+  .hub-shell,.sheet{width:auto;max-width:none;margin:0;padding:0;border:0}
+  .sheet{font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .sheet h1{font-size:19pt}
+  .sheet section{break-inside:avoid}
+}
+</style>
+</head>
+<body class="hub-page"><main class="hub-shell">
+<div class="hub-topbar"><a class="hub-logout" href="prod_meiaikangtai.html?v=dm">‹ 返回美愛康泰</a></div>
+<section class="editor" id="dmEditor">
+  <h2>建議書截圖製作傳承 PDF</h2>
+  <p>貼上或選擇建議書的表格截圖，建議包含欄名、年度及幣別。辨識在瀏覽器內執行。核對辨識原文與截圖後，將正確數字填入對應欄位。</p>
+  <label>選擇截圖<input id="sourceImage" type="file" accept="image/*"></label>
+  <textarea id="pasteImage" rows="2" placeholder="點此貼上截圖" aria-label="貼上截圖"></textarea>
+  <img id="imagePreview" alt="建議書截圖預覽" hidden>
+  <p><button type="button" id="recognize" disabled>辨識截圖文字</button></p>
+  <p id="scanStatus" role="status"></p>
+  <label>辨識原文（核對用）<textarea id="scanText" rows="5" placeholder="也可貼上從 PDF 複製的文字"></textarea></label>
+  <h3>確認 PDF 欄位</h3>
+  <div class="fields">
+    <label>投保年齡<input data-field="age" type="number" min="0" max="75" step="1"></label>
+    <label>性別<select data-field="sex"><option value="">未提供</option><option>女性</option><option>男性</option></select></label>
+    <label>繳費年期<select data-field="term"><option>6</option><option selected>8</option></select></label>
+    <label>下列金額幣別<select data-field="currency"><option>美元</option><option>新臺幣</option></select></label>
+    <label>基本保額（美元）<input data-field="face" inputmode="numeric" maxlength="24"></label>
+    <label>年繳保費<input data-field="annual" inputmode="decimal" maxlength="24"></label>
+    <label>第 3 年累繳保費<input data-field="paid3" inputmode="decimal" maxlength="24"></label>
+    <label>第 3 年身故保障<input data-field="death3" inputmode="decimal" maxlength="24"></label>
+    <label>繳費期滿累繳保費<input data-field="paidEnd" inputmode="decimal" maxlength="24"></label>
+    <label>繳費期滿年度身故保障<input data-field="deathEnd" inputmode="decimal" maxlength="24"></label>
+    <label>繳費期滿年度解約金<input data-field="surrender" inputmode="decimal" maxlength="24"></label>
+    <label>第 1 年特定傷病一次金<input data-field="benefit1" inputmode="decimal" maxlength="24"></label>
+    <label>第 2 年起特定傷病一次金<input data-field="benefit2" inputmode="decimal" maxlength="24"></label>
+    <label>案例豁免保費合計<input data-field="waiver" inputmode="decimal" maxlength="24"></label>
+    <label>案例假設（匯率、折減或宣告利率等）<input data-field="assumptions" maxlength="100"></label>
+  </div>
+  <p><button type="button" id="printDm">列印 A4／存成 PDF</button></p>
+</section>
+<article class="sheet" aria-label="家庭傳承 PDF 預覽">
+  <header><strong>國泰人壽｜美愛康泰</strong><h1>家庭傳承與五項特定傷病</h1>
+    <p>國泰人壽美愛康泰利率變動型美元終身保險（定期給付型）</p>
+    <p><span class="value" data-value="profile"></span>　基本保額 <span class="value" data-value="face"></span></p>
+  </header>
+  <section><h2>01　每年準備多少保費</h2><p>年繳保費 <span class="value" data-value="annual"></span></p></section>
+  <section><h2>02　第 3 年的家庭保障</h2><p>累繳保費 <span class="value" data-value="paid3"></span>　｜　預估身故保障 <span class="value" data-value="death3"></span></p></section>
+  <section><h2>03　第 <span data-value="term"></span> 年繳費期滿</h2>
+    <p>累繳保費 <span class="value" data-value="paidEnd"></span>　｜　預估身故保障 <span class="value" data-value="deathEnd"></span></p>
+    <p>預估解約金 <span class="value" data-value="surrender"></span>。解約後保障終止。</p>
+  </section>
+  <section><h2>04　五項特定傷病一次金</h2>
+    <p>第 1 保單年度 <span class="value" data-value="benefit1"></span>　｜　第 2 保單年度起 <span class="value" data-value="benefit2"></span></p>
+    <p>重度癌症等待期 90 日。嚴重類風濕性關節炎、嚴重全身性紅斑性狼瘡腎病變、嚴重克隆氏病或潰瘍性結腸炎、多發性硬化症等待期 30 日。</p>
+  </section>
+  <section><h2>05　主約續期保費豁免</h2><p>初次確診符合條款時，可豁免主約續期保費。案例豁免金額 <span class="value" data-value="waiver"></span>。豁免金額不另給付現金。</p></section>
+  <footer><p data-value="assumptions"></p><p>依輸入的建議書資料整理。預估值受宣告利率及匯率影響，實際給付及豁免以保單條款為準。</p></footer>
+</article>
+</main>
+<script src="prod_meiaikangtai_dm.js" defer></script>
+</body></html>
