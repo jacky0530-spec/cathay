@@ -3,22 +3,27 @@
 <title>建議書截圖辨識</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
-async function prepareImage(file) {
+async function prepareImage(file, crop) {
   const url = URL.createObjectURL(file);
   const image = new Image();
   try {
     image.src = url;
     await image.decode();
-    const width = image.naturalWidth, height = image.naturalHeight;
-    const scale = Math.min(3, 3600 / Math.max(width,height), Math.sqrt(8000000 / (width * height)));
+    const fullWidth = image.naturalWidth, fullHeight = image.naturalHeight;
+    const x = crop ? Math.round(crop.x * fullWidth) : 0;
+    const y = crop ? Math.round(crop.y * fullHeight) : 0;
+    const width = crop ? Math.round(crop.width * fullWidth) : fullWidth;
+    const height = crop ? Math.round(crop.height * fullHeight) : fullHeight;
+    const scale = Math.min(crop ? 6 : 3, 3600 / Math.max(width,height), Math.sqrt(8000000 / (width * height)));
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(width * scale));
-    canvas.height = Math.max(1, Math.round(height * scale));
+    const pad = crop ? 12 : 0;
+    canvas.width = Math.max(1, Math.round(width * scale)) + pad * 2;
+    canvas.height = Math.max(1, Math.round(height * scale)) + pad * 2;
     const ctx = canvas.getContext('2d', {alpha:false});
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image,x,y,width,height,pad,pad,canvas.width-pad*2,canvas.height-pad*2);
     return canvas;
   } finally {
     URL.revokeObjectURL(url);
@@ -30,11 +35,12 @@ window.addEventListener('message', async event => {
   let worker;
   try {
     const pinned = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';
-    const numbersOnly = event.data.mode === 'numbers';
-    const canvas = await prepareImage(event.data.image);
+    const singleCell = event.data.mode === 'cell';
+    const numbersOnly = singleCell || event.data.mode === 'numbers';
+    const canvas = await prepareImage(event.data.image, singleCell ? event.data.crop : null);
     worker = await Tesseract.createWorker(numbersOnly ? 'eng' : 'chi_tra+eng', 1, {workerPath: pinned + 'worker.min.js', cacheMethod:'none'});
     await worker.setParameters({
-      tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
+      tessedit_pageseg_mode: singleCell ? Tesseract.PSM.SINGLE_LINE : Tesseract.PSM.SINGLE_BLOCK,
       preserve_interword_spaces: '1',
       ...(numbersOnly ? {tessedit_char_whitelist:'0123456789,.()-+% '} : {})
     });

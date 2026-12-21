@@ -14,7 +14,9 @@ main{--ink:#153e3e}
 .editor button{background:#174f46;color:white;cursor:pointer}
 .editor button:disabled{opacity:.55}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
-.editor img{display:block;max-width:100%;max-height:55vh;margin:12px 0}
+.image-selection{position:relative;display:table;max-width:100%;margin:12px 0}
+.editor img{display:block;max-width:100%;height:auto;cursor:crosshair}
+.selection-box{position:absolute;box-sizing:border-box;border:2px solid #147b62;background:#15a88524;pointer-events:none}
 .editor [hidden]{display:none}
 .sheet{max-width:800px;color:var(--ink);font-size:14px;line-height:1.45}
 .sheet h1{font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;margin:.35em 0}
@@ -44,8 +46,15 @@ main{--ink:#153e3e}
   <label>選擇截圖<input id="sourceImage" type="file" accept="image/*"></label>
   <p><button type="button" id="readClipboard">貼上剪貼簿圖片</button></p>
   <label>或在下方貼上截圖<textarea id="pasteImage" rows="2" placeholder="按 Ctrl＋V／⌘＋V，或用系統的貼上選單"></textarea></label>
-  <img id="imagePreview" alt="建議書截圖預覽" hidden>
-  <label>辨識模式<select id="scanMode"><option value="numbers">表格數字（建議只截金額與年度）</option><option value="text">中文與數字（含欄名）</option></select></label>
+  <div id="imageSelection" hidden>
+    <p>辨識單格時，在圖片上點金額區域的兩個對角，框在格線內，再按辨識。</p>
+    <div class="image-selection">
+      <img id="imagePreview" alt="建議書截圖預覽">
+      <div id="selectionBox" class="selection-box" aria-hidden="true" hidden></div>
+    </div>
+    <button type="button" id="clearSelection">清除選取</button>
+  </div>
+  <label>辨識模式<select id="scanMode"><option value="cell">單格金額</option><option value="numbers">表格數字（建議只截金額與年度）</option><option value="text">中文與數字（含欄名）</option></select></label>
   <p>小字較多時，可先在 PDF 放大，只截需要核對的幾欄或幾列。若原 PDF 能選取文字，可直接貼到辨識原文欄。</p>
   <p><button type="button" id="recognize">辨識截圖文字</button></p>
   <p id="scanStatus" role="status"></p>
@@ -99,6 +108,8 @@ const editor = byId('dmEditor');
 const recognize = byId('recognize');
 const scanStatus = byId('scanStatus');
 const preview = byId('imagePreview');
+const selectionBox = byId('selectionBox');
+let firstCorner, crop;
 const scanText = byId('scanText');
 let sourceImage;
 let previewUrl;
@@ -115,11 +126,51 @@ function showPreview(file) {
   sourceImage = file;
   previewUrl = URL.createObjectURL(file);
   preview.src = previewUrl;
-  preview.hidden = false;
+  byId('imageSelection').hidden = false;
+  clearSelection();
   scanText.value = '';
   recognize.disabled = Boolean(workerFrame);
   scanStatus.textContent = '截圖已載入。';
 }
+
+function clearSelection() {
+  firstCorner = null;
+  crop = null;
+  selectionBox.hidden = true;
+}
+
+byId('clearSelection').addEventListener('click', () => {
+  clearSelection();
+  scanStatus.textContent = '已清除選取，可重新點選金額的兩個對角。';
+});
+
+preview.addEventListener('click', event => {
+  if (workerFrame || !preview.naturalWidth) return;
+  const bounds = preview.getBoundingClientRect();
+  const point = {
+    x:(event.clientX - bounds.left) / bounds.width,
+    y:(event.clientY - bounds.top) / bounds.height
+  };
+  if (!firstCorner) {
+    crop = null;
+    firstCorner = point;
+    selectionBox.style.cssText = `left:${100 * point.x}%;top:${100 * point.y}%;width:4px;height:4px`;
+    selectionBox.hidden = false;
+    scanStatus.textContent = '再點金額區域的另一個對角。';
+    return;
+  }
+  crop = {x:Math.min(point.x,firstCorner.x),y:Math.min(point.y,firstCorner.y),
+    width:Math.abs(point.x-firstCorner.x),height:Math.abs(point.y-firstCorner.y)};
+  firstCorner = null;
+  if (crop.width * preview.naturalWidth < 5 || crop.height * preview.naturalHeight < 5) {
+    clearSelection();
+    scanStatus.textContent = '選取範圍太小，請重選。';
+    return;
+  }
+  selectionBox.style.cssText = `left:${100 * crop.x}%;top:${100 * crop.y}%;width:${100 * crop.width}%;height:${100 * crop.height}%`;
+  byId('scanMode').value = 'cell';
+  scanStatus.textContent = '已選取金額區域，請按辨識。';
+});
 
 fileInput.addEventListener('change', () => {
   if (fileInput.files[0]) showPreview(fileInput.files[0]);
@@ -175,15 +226,20 @@ recognize.addEventListener('click', () => {
     return;
   }
   const image = sourceImage;
+  const mode = byId('scanMode').value;
+  if (mode === 'cell' && !crop) {
+    scanStatus.textContent = '請先在截圖上點金額的兩個對角。整張辨識可切換模式。';
+    return;
+  }
   recognize.disabled = true;
   scanStatus.textContent = '正在載入辨識工具並讀取圖片……';
   const frame = document.createElement('iframe');
   frame.hidden = true;
   frame.title = '截圖文字辨識';
   frame.setAttribute('sandbox', 'allow-scripts');
-  frame.src = 'prod_meiaikangtai_ocr.html?v=clipboard';
-  const mode = byId('scanMode').value;
-  frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'scan',image,mode}, '*'), {once:true});
+  frame.src = 'prod_meiaikangtai_ocr.html?v=cell';
+  const selectedCrop = mode === 'cell' ? crop : null;
+  frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'scan',image,mode,crop:selectedCrop}, '*'), {once:true});
   workerFrame = frame;
   scanTimer = setTimeout(() => finishScan('辨識逾時。可直接對照截圖填寫，或再試一次。'), 90000);
   document.body.append(frame);
