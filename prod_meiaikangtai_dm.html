@@ -249,8 +249,8 @@ recognize.addEventListener('click', () => {
   frame.hidden = true;
   frame.title = '截圖文字辨識';
   frame.setAttribute('sandbox', 'allow-scripts');
-  frame.src = 'prod_meiaikangtai_ocr.html?v=benefits';
-  const selectedCrop = mode === 'cell' ? crop : null;
+  frame.src = 'prod_meiaikangtai_ocr.html?v=grid2';
+  const selectedCrop = mode === 'cell' || mode === 'benefits' ? crop : null;
   frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'scan',image,mode,term,crop:selectedCrop}, '*'), {once:true});
   workerFrame = frame;
   scanTimer = setTimeout(() => finishScan('辨識逾時。可直接對照截圖填寫，或再試一次。'), 90000);
@@ -262,7 +262,7 @@ window.addEventListener('message', event => {
   if (event.data?.type === 'benefits-complete') {
     const values = event.data.values;
     if (!values || !Object.values(values).some(Number.isFinite)) {
-      finishScan('未能可靠定位表格或年度。請使用清晰、未裁掉表格左右邊框的截圖。');
+      finishScan('找不到可核對的年度金額。請框住包含第 1、3 和繳費期滿年度的表格資料列，並保留年度欄及最右側兩欄。');
       return;
     }
     const term = event.data.term;
