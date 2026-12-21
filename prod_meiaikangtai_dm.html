@@ -89,5 +89,141 @@ main{--ink:#153e3e}
   <footer><p data-value="assumptions"></p><p>依輸入的建議書資料整理。預估值受宣告利率及匯率影響，實際給付及豁免以保單條款為準。</p></footer>
 </article>
 </main>
-<script src="prod_meiaikangtai_dm.js?v=table defer></script>
+<script>
+(() => {
+'use strict';
+
+const byId = id => document.getElementById(id);
+const fileInput = byId('sourceImage');
+const editor = byId('dmEditor');
+const recognize = byId('recognize');
+const scanStatus = byId('scanStatus');
+const preview = byId('imagePreview');
+const scanText = byId('scanText');
+let sourceImage;
+let previewUrl;
+let workerFrame;
+let scanTimer;
+
+function showPreview(file) {
+  if (!file || !(file.type.startsWith('image/') || (!file.type && /\.(png|jpe?g|webp|gif|bmp|avif|heic)$/i.test(file.name || '')))) {
+    scanStatus.textContent = '請選擇圖片格式的 PDF 截圖。';
+    return;
+  }
+  if (workerFrame) finishScan("");
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  sourceImage = file;
+  previewUrl = URL.createObjectURL(file);
+  preview.src = previewUrl;
+  preview.hidden = false;
+  scanText.value = '';
+  recognize.disabled = Boolean(workerFrame);
+  scanStatus.textContent = '截圖已載入。';
+}
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) showPreview(fileInput.files[0]);
+});
+preview.addEventListener('error', () => {
+  scanStatus.textContent = '圖片無法預覽，請改用 JPG 或 PNG。';
+});
+byId('readClipboard').addEventListener('click', async () => {
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const type = item.types.find(value => value.startsWith('image/'));
+      if (type) {
+        const file = await item.getType(type);
+        fileInput.value = '';
+        showPreview(file);
+        return;
+      }
+    }
+    scanStatus.textContent = '剪貼簿沒有圖片，請先複製截圖或選擇檔案。';
+  } catch {
+    scanStatus.textContent = '瀏覽器無法直接讀取剪貼簿，請在下方使用系統貼上，或選擇圖片檔。';
+    byId('pasteImage').focus();
+  }
+});
+editor.addEventListener('paste', event => {
+  const clipboard = event.clipboardData;
+  const item = Array.from(clipboard?.items || []).find(entry => entry.kind === 'file' && entry.type.startsWith('image/'));
+  const file = item?.getAsFile() || Array.from(clipboard?.files || []).find(entry => entry.type.startsWith('image/'));
+  if (!file) {
+    if (event.target === byId('pasteImage')) scanStatus.textContent = '沒有可讀取的剪貼簿圖片，請選擇截圖檔。';
+    return;
+  }
+  fileInput.value = '';
+  event.preventDefault();
+  showPreview(file);
+});
+
+function finishScan(message) {
+  clearTimeout(scanTimer);
+  workerFrame.remove();
+  workerFrame = null;
+  recognize.disabled = false;
+  scanStatus.textContent = message;
+}
+
+recognize.addEventListener('click', () => {
+  if (workerFrame) return;
+  const selected = fileInput.files[0];
+  if (selected && selected !== sourceImage) showPreview(selected);
+  if (!sourceImage) {
+    scanStatus.textContent = '請先貼上圖片或選擇截圖檔。';
+    return;
+  }
+  const image = sourceImage;
+  recognize.disabled = true;
+  scanStatus.textContent = '正在載入辨識工具並讀取圖片……';
+  const frame = document.createElement('iframe');
+  frame.hidden = true;
+  frame.title = '截圖文字辨識';
+  frame.setAttribute('sandbox', 'allow-scripts');
+  frame.src = 'prod_meiaikangtai_ocr.html?v=clipboard';
+  const mode = byId('scanMode').value;
+  frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'scan',image,mode}, '*'), {once:true});
+  workerFrame = frame;
+  scanTimer = setTimeout(() => finishScan('辨識逾時。可直接對照截圖填寫，或再試一次。'), 90000);
+  document.body.append(frame);
+});
+
+window.addEventListener('message', event => {
+  if (!workerFrame || event.source !== workerFrame.contentWindow) return;
+  if (event.data?.type === 'scan-complete' && typeof event.data.text === 'string') {
+    scanText.value = event.data.text;
+    finishScan(scanText.value.trim() ? '辨識完成，請核對原圖並填入 PDF 欄位。' : '未讀到文字，可對照截圖填寫欄位。');
+  } else if (event.data?.type === 'scan-error') {
+    finishScan('辨識工具目前無法讀取此圖。可對照截圖填寫欄位。');
+  }
+});
+
+const fields = Array.from(editor.querySelectorAll('[data-field]'));
+const rawFields = () => Object.fromEntries(fields.map(field => [field.dataset.field, field.value.trim()]));
+const amountFields = ['face','annual','paid3','death3','paidEnd','deathEnd','surrender','benefit1','benefit2','waiver'];
+
+function updatePreview() {
+  const values = rawFields();
+  const profile = [values.age ? values.age + ' 歲' : '', values.sex, values.term + ' 年繳費'].filter(Boolean).join('／');
+  const formatted = {...values, profile};
+  for (const key of amountFields) {
+    const source = values[key].replaceAll(',', '');
+    const amount = /^\d+(\.\d{1,2})?$/.test(source) ? Number(source) : NaN;
+    const unit = key === 'face' ? '美元' : values.currency + (values.currency === '新臺幣' ? '元' : '');
+    formatted[key] = Number.isFinite(amount) ? amount.toLocaleString('zh-TW', {maximumFractionDigits:2}) + ' ' + unit : (source ? '待確認' : '未提供');
+  }
+  document.querySelectorAll('[data-value]').forEach(element => {
+    element.textContent = formatted[element.dataset.value] || '';
+  });
+}
+
+editor.addEventListener('input', updatePreview);
+byId('printDm').addEventListener('click', () => {
+  updatePreview();
+  window.print();
+});
+updatePreview();
+})();
+</script>
 </body></html>
