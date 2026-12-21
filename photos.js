@@ -921,6 +921,8 @@
     const id=state.viewIds[state.viewIndex];
     const rec=state.records.find(r=>r.id===id);
     if(!rec){$("photoViewer").close();return;}
+    $("copyViewerImage").disabled=true;
+    $("viewerCopyStatus").textContent="";
     $("viewerImage").removeAttribute("src");
     $("viewerTitle").textContent=rec.title||rec.fileName||"圖片";
     $("viewerCaption").textContent=CATEGORIES[rec.category]+" · "+(state.viewIndex+1)+"/"+state.viewIds.length+(rec.description?"\n"+rec.description:"");
@@ -937,6 +939,33 @@
       }
       if($("photoViewer").open&&state.viewIds[state.viewIndex]===expect)$("viewerImage").src=img;
     }catch(err){status("放大圖片載入失敗："+err.message,true);}
+  }
+  async function copyViewerImage(){
+    const image=$("viewerImage"),button=$("copyViewerImage"),message=$("viewerCopyStatus");
+    const source=image.getAttribute("src");
+    if(button.disabled||!source||!image.naturalWidth)return;
+    if(!navigator.clipboard?.write||typeof ClipboardItem!=="function"){
+      message.textContent="此瀏覽器不支援複製圖片，可長按圖片使用系統選單。";
+      return;
+    }
+    button.disabled=true;
+    message.textContent="";
+    try{
+      const canvas=document.createElement("canvas");
+      canvas.width=image.naturalWidth;
+      canvas.height=image.naturalHeight;
+      canvas.getContext("2d").drawImage(image,0,0);
+      const png=new Promise((resolve,reject)=>{
+        canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("圖片轉換失敗")),"image/png");
+      });
+      // Start the clipboard write during the click gesture for Safari.
+      await navigator.clipboard.write([new ClipboardItem({"image/png":png})]);
+      if(image.getAttribute("src")===source)message.textContent="已複製圖片";
+    }catch{
+      if(image.getAttribute("src")===source)message.textContent="無法複製圖片，可長按圖片使用系統選單。";
+    }finally{
+      if(image.getAttribute("src")===source)button.disabled=false;
+    }
   }
   function openViewer(id,ids){
     state.viewIds=ids.slice();
@@ -1103,6 +1132,10 @@
     state.filter=button.dataset.filter;render();
     void trackUsage("filter");
   });
+  $("viewerImage").addEventListener("load",()=>{
+    if($("viewerImage").naturalWidth)$("copyViewerImage").disabled=false;
+  });
+  $("copyViewerImage").addEventListener("click",copyViewerImage);
   $("closeViewer").addEventListener("click",()=>$("photoViewer").close());
   $("viewerPrev").addEventListener("click",()=>moveViewer(-1));
   $("viewerNext").addEventListener("click",()=>moveViewer(1));

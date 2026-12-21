@@ -7,9 +7,9 @@
 <title>共用照片資料專區｜國泰雲端學習站</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="hub-ui.css">
-<link rel="stylesheet" href="photos.css?v=paste-20261201">
+<link rel="stylesheet" href="photos.css?v=copy-20261221">
 <script type="module" src="auth.js"></script>
-<script defer src="photos.js?v=paste-20261201"></script>
+<script defer src="photos.js?v=copy-20261221"></script>
 </head>
 <body class="hub-page">
 <main class="hub-shell photo-shell">
@@ -167,12 +167,13 @@
 
 <dialog id="photoViewer" class="photo-viewer" aria-label="放大觀看照片">
  <div class="photo-viewer-wrap">
-  <div class="photo-viewer-head"><span id="viewerTitle" class="photo-viewer-title">圖片預覽</span><button id="closeViewer" class="photo-close" type="button" aria-label="關閉放大圖片">×</button></div>
+  <div class="photo-viewer-head"><span id="viewerTitle" class="photo-viewer-title">圖片預覽</span><div class="photo-viewer-actions"><button id="copyViewerImage" type="button" disabled>複製圖片</button><button id="closeViewer" class="photo-close" type="button" aria-label="關閉放大圖片">×</button></div></div>
   <div class="photo-viewer-main">
    <button class="photo-viewer-switch prev" id="viewerPrev" type="button" aria-label="上一張">‹</button>
    <img id="viewerImage" class="photo-viewer-img" alt="放大圖片">
    <button class="photo-viewer-switch next" id="viewerNext" type="button" aria-label="下一張">›</button>
   </div>
+  <p id="viewerCopyStatus" class="photo-viewer-copy-status" role="status"></p>
   <div id="viewerCaption" class="photo-viewer-caption"></div>
  </div>
 </dialog>
