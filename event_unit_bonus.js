@@ -146,6 +146,16 @@ function renderDepartmentTotals(records) {
   }
 }
 
+const hasRank = rank => Number.isInteger(rank) && rank > 0;
+function sortDetails(records, mode) {
+  if (mode === 'unit') return records;
+  const index = row => hasRank(row.rank) ? row.rank : Infinity;
+  return [...records].sort((a,b) =>
+    (mode === 'rankBonus' ? b.rankBonus - a.rankBonus : 0) ||
+    (index(a) === index(b) ? 0 : index(a) < index(b) ? -1 : 1)
+  );
+}
+
 function renderResults() {
   const records = calculateAwards(reports);
   renderGaps(records);
@@ -159,7 +169,7 @@ function renderResults() {
   el('splitDetail').textContent = '推展處 40% ／ 單位 60%';
   const body = el('bonusRows');
   body.replaceChildren();
-  for (const row of records) {
+  for (const row of sortDetails(records, el('detailSort').value)) {
     const tr = body.insertRow();
     const gaps = targetGaps(row);
     const awardDetail = (prize, month, gap) => {
@@ -170,12 +180,13 @@ function renderResults() {
     };
     const details = [
       [row.name,row.department+'・'+row.month+' 工速報'],
+      [hasRank(row.rank) ? '第 '+row.rank.toLocaleString('zh-TW')+' 名' : '—',hasRank(row.rank) ? '全國速報' : '無速報排名'],
       [row.fyp === null ? '待核對' : points(row.fyp), row.reviewBase ? '證券 P 待核對' : ''],
       [row.target === null ? '待核對' : points(row.target),''],
       [row.ah === null ? '待核對' : points(row.ah),''],
       awardDetail(row.hundred,row.hundredMonth,gaps.hundred),
       awardDetail(row.unitAH,row.ahMonth,gaps.health),
-      [row.rankBonus ? money(row.rankBonus) : '—',row.rank ? '速報第 '+row.rank+' 名'+(row.rankBonus ? '・待核定' : '') : '無速報排名','conditional'],
+      [row.rankBonus ? money(row.rankBonus) : '—',row.rankBonus ? (row.rank <= 20 ? '首席團' : row.rank <= 90 ? '名次獎' : '入選獎')+'・待核定' : '','conditional'],
       [row.companyAH ? money(row.companyAH) : '—',row.companyAH ? '資格待核定' : row.continuation !== null && row.continuation < 89 ? '繼續率未達 89%' : '','conditional']
     ];
     for (const [value,note,className] of details) {
@@ -192,6 +203,10 @@ function renderResults() {
   el('results').hidden = false;
   el('resultsTitle').textContent = '試算結果｜已匯入 ' + WORK_MONTHS.filter(month => reports.has(month)).join('、') + ' 工';
 }
+
+el('detailSort').addEventListener('change', () => {
+  if (reports.size) renderResults();
+});
 
 el('loadReport').addEventListener('click', async () => {
   const file = el('reportFile').files[0];

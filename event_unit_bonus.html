@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="hub-ui.css">
 <script type="module" src="auth.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="event_unit_bonus.js?v=departments"></script>
+<script defer src="event_unit_bonus.js?v=rank"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -54,8 +54,11 @@
 <table class="bonus-table gap-table"><thead><tr><th scope="col">同仁</th><th scope="col">百 P 差額</th><th scope="col">A&amp;H 差額</th></tr></thead><tbody id="gapRows"></tbody></table>
 </div>
 </section>
+<div class="bonus-controls">
+<label>明細排序<select id="detailSort"><option value="rank">高峰排名（名次由前到後）</option><option value="rankBonus">名次獎（獎金由高到低）</option><option value="unit">單位達標獎（獎金由高到低）</option></select></label>
+</div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="獎金試算明細">
-<table class="bonus-table"><thead><tr><th scope="col">同仁</th><th scope="col">原始累計 FYP</th><th scope="col">13 工責任額</th><th scope="col">A&amp;H 實績（門檻 24P）</th><th scope="col">百 P 獎</th><th scope="col">單位 A&amp;H 獎</th><th scope="col">單位入選獎</th><th scope="col">公司 A&amp;H 獎</th></tr></thead><tbody id="bonusRows"></tbody></table>
+<table class="bonus-table"><thead><tr><th scope="col">同仁</th><th scope="col">高峰排名</th><th scope="col">原始累計 FYP</th><th scope="col">13 工責任額</th><th scope="col">A&amp;H 實績（門檻 24P）</th><th scope="col">百 P 獎</th><th scope="col">單位 A&amp;H 獎</th><th scope="col">單位入選／名次獎</th><th scope="col">公司 A&amp;H 獎</th></tr></thead><tbody id="bonusRows"></tbody></table>
 </div>
 </section>
 <section class="bonus-panel">
