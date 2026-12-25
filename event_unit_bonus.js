@@ -93,19 +93,21 @@ function targetGaps(row) {
   };
 }
 
+const hasProduction = row => row.fyp > 0 || row.ah > 0 || row.hasMonthlyProduction;
+const gapLabel = gap => '差 ' + (gap/P).toLocaleString('zh-TW',{minimumFractionDigits:1,maximumFractionDigits:4}) + 'P';
+
 function renderGaps(records) {
   const body = el('gapRows');
   body.replaceChildren();
   for (const row of records) {
-    if (!(row.fyp > 0 || row.ah > 0 || row.hasMonthlyProduction)) continue;
+    if (!hasProduction(row)) continue;
     const gaps = targetGaps(row);
     if (!(gaps.hundred > 0 || gaps.health > 0)) continue;
     const entry = body.insertRow();
     entry.insertCell().textContent = row.name + '（' + row.month + ' 工）';
     for (const gap of [gaps.hundred,gaps.health]) {
       const cell = entry.insertCell();
-      cell.textContent = gap === null ? '待核對' : gap === 0 ? '已達標' :
-        '差 ' + (gap/P).toLocaleString('zh-TW',{minimumFractionDigits:1,maximumFractionDigits:4}) + 'P';
+      cell.textContent = gap === null ? '待核對' : gap === 0 ? '已達標' : gapLabel(gap);
       if (gap > 0) cell.className = 'conditional';
     }
   }
@@ -127,13 +129,20 @@ function renderResults() {
   body.replaceChildren();
   for (const row of records) {
     const tr = body.insertRow();
+    const gaps = targetGaps(row);
+    const awardDetail = (prize, month, gap) => {
+      if (prize) return [money(prize), month+' 工達標', 'award'];
+      if (gap === null) return ['待核對', '', ''];
+      if (hasProduction(row) && gap > 0) return ['未達標', gapLabel(gap), 'inline-gap'];
+      return ['未達標', '', ''];
+    };
     const details = [
       [row.name,row.month+' 工速報'],
       [row.fyp === null ? '待核對' : points(row.fyp), row.reviewBase ? '證券 P 待核對' : ''],
       [row.target === null ? '待核對' : points(row.target),''],
       [row.ah === null ? '待核對' : points(row.ah),''],
-      [row.hundred ? money(row.hundred) : '未達標', row.hundredMonth ? row.hundredMonth+' 工達標' : '',row.hundred ? 'award' : ''],
-      [row.unitAH ? money(row.unitAH) : '未達標',row.ahMonth ? row.ahMonth+' 工達標' : '',row.unitAH ? 'award' : ''],
+      awardDetail(row.hundred,row.hundredMonth,gaps.hundred),
+      awardDetail(row.unitAH,row.ahMonth,gaps.health),
       [row.rankBonus ? money(row.rankBonus) : '—',row.rank ? '速報第 '+row.rank+' 名'+(row.rankBonus ? '・待核定' : '') : '無速報排名','conditional'],
       [row.companyAH ? money(row.companyAH) : '—',row.companyAH ? '資格待核定' : row.continuation !== null && row.continuation < 89 ? '繼續率未達 89%' : '','conditional']
     ];
