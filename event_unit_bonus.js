@@ -1,0 +1,153 @@
+'use strict';
+const WORK_MONTHS = ['13', '1', '2', '3'];
+const UNIT_AWARDS = [4000, 3000, 1500, 1000];
+const P = 10000;
+const el = id => document.getElementById(id);
+const money = value => value.toLocaleString('zh-TW') + ' 元';
+const points = value => (value / P).toFixed(1) + 'P';
+const normalize = value => String(value ?? '').normalize('NFKC').replace(/\s+/g, '');
+const reports = new Map();
+
+function amount(value) {
+  const clean = normalize(value).replaceAll(',', '');
+  return /^-?\d+(\.\d+)?$/.test(clean) && Number.isFinite(Number(clean)) ? Number(clean) : null;
+}
+
+function parseReport(rows) {
+  const headerIndex = rows.findIndex(row => row.some(cell => normalize(cell) === '13工責任額') &&
+    row.some(cell => normalize(cell).includes('A&H業績FYP')));
+  if (headerIndex < 0) throw new Error('找不到高峰速報表表頭。請匯入含 13 工責任額和 A&H 業績 FYP 的檔案。');
+  const header = rows[headerIndex].map(normalize);
+  const find = label => header.indexOf(label);
+  const rawFyp = header.findIndex((label,index) =>
+    label.startsWith('累計業績FYP') && (label + normalize(rows[headerIndex+1]?.[index])).includes('不含加計'));
+  const ah = header.findIndex((label,index) =>
+    label.startsWith('A&H業績FYP') && (label + normalize(rows[headerIndex+1]?.[index])).includes('不含加計'));
+  const upper = (rows[headerIndex-1] || []).map(normalize);
+  const nameCol = Math.max(find('姓名'), upper.indexOf('姓名'));
+  const unitCol = Math.max(find('單位'), upper.indexOf('單位'));
+  const codeCol = Math.max(find('代號'), upper.indexOf('代號'));
+  const rankCol = Math.max(find('入選排名'), upper.indexOf('入選排名'));
+  const goal = find('13工責任額');
+  const security = header.findIndex(label => label.startsWith('證券扣除'));
+  const retention = find('13個月');
+  if ([nameCol,unitCol,codeCol,rankCol,goal,rawFyp,ah].some(index => index < 0)) {
+    throw new Error('缺少姓名、單位、代號、入選排名或不含加計的試算欄位。');
+  }
+  const records = new Map();
+  for (const row of rows.slice(headerIndex+1)) {
+    if (!normalize(row[unitCol]).includes('千弘')) continue;
+    const code = normalize(row[codeCol]);
+    const name = String(row[nameCol] ?? '').trim();
+    if (!code || !name) continue;
+    const record = {
+      code, name, fyp:amount(row[rawFyp]), target:amount(row[goal]), ah:amount(row[ah]),
+      rank:amount(row[rankCol]), retention:row[retention] ?? '',
+      securities:amount(row[security])
+    };
+    if (records.has(code)) throw new Error('同一份報表有重複代號，請先核對資料。');
+    records.set(code, record);
+  }
+  if (!records.size) throw new Error('這份高峰速報表找不到千弘推展處人員。');
+  return records;
+}
+
+const meetsBase = row => row.fyp !== null && row.target !== null && row.target >= 0 && row.fyp >= 100 * P + row.target;
+const meetsAH = row => row.ah !== null && row.ah >= 24 * P;
+const rankAward = rank => Number.isInteger(rank) && rank >= 1 && rank <= 1350 ? (rank <= 20 ? 20000 : rank <= 90 ? 10000 : 5000) : 0;
+
+function calculateAwards(snapshots) {
+  const histories = new Map();
+  for (const month of WORK_MONTHS) {
+    for (const row of snapshots.get(month)?.values() || []) {
+      if (!histories.has(row.code)) histories.set(row.code, []);
+      histories.get(row.code).push({month,row});
+    }
+  }
+  return Array.from(histories.values(), history => {
+    const {month,row} = history.at(-1);
+    const hundredMonth = history.find(entry => meetsBase(entry.row))?.month;
+    const ahMonth = history.find(entry => meetsAH(entry.row))?.month;
+    const baseAndAH = meetsBase(row) && meetsAH(row);
+    const percent = String(row.retention).trim();
+    const rate = amount(percent.replace(/[%％]$/, ''));
+    const continuation = rate === null ? null : (rate > 0 && rate <= 1 && !/[%％]$/.test(percent) ? rate*100 : rate);
+    return {
+      ...row, month, hundredMonth, ahMonth,
+      hundred:UNIT_AWARDS[WORK_MONTHS.indexOf(hundredMonth)] || 0,
+      unitAH:UNIT_AWARDS[WORK_MONTHS.indexOf(ahMonth)] || 0,
+      rankBonus:baseAndAH ? rankAward(row.rank) : 0,
+      companyAH:baseAndAH && (continuation === null || continuation >= 89) ? Math.floor((row.ah - 24*P) / P) * 1000 : 0,
+      reviewBase:row.securities !== 0,
+      continuation
+    };
+  }).sort((a,b) => (b.hundred+b.unitAH) - (a.hundred+a.unitAH) || (b.fyp ?? -Infinity) - (a.fyp ?? -Infinity));
+}
+
+function renderResults() {
+  const records = calculateAwards(reports);
+  const total = key => records.reduce((sum,row) => sum + row[key],0);
+  const hundred = total('hundred'), health = total('unitAH'), unit = hundred + health;
+  el('hundredTotal').textContent = money(hundred);
+  el('healthTotal').textContent = money(health);
+  el('unitTotal').textContent = money(unit);
+  el('splitTotal').textContent = money(unit*.4) + '／' + money(unit*.6);
+  el('splitDetail').textContent = '推展處 40% ／ 單位 60%';
+  const body = el('bonusRows');
+  body.replaceChildren();
+  for (const row of records) {
+    const tr = body.insertRow();
+    const details = [
+      [row.name,row.month+' 工速報'],
+      [row.fyp === null ? '待核對' : points(row.fyp), row.reviewBase ? '證券 P 待核對' : ''],
+      [row.target === null ? '待核對' : points(row.target),''],
+      [row.ah === null ? '待核對' : points(row.ah),''],
+      [row.hundred ? money(row.hundred) : '未達標', row.hundredMonth ? row.hundredMonth+' 工達標' : '',row.hundred ? 'award' : ''],
+      [row.unitAH ? money(row.unitAH) : '未達標',row.ahMonth ? row.ahMonth+' 工達標' : '',row.unitAH ? 'award' : ''],
+      [row.rankBonus ? money(row.rankBonus) : '—',row.rank ? '速報第 '+row.rank+' 名'+(row.rankBonus ? '・待核定' : '') : '無速報排名','conditional'],
+      [row.companyAH ? money(row.companyAH) : '—',row.companyAH ? '資格待核定' : row.continuation !== null && row.continuation < 89 ? '繼續率未達 89%' : '','conditional']
+    ];
+    for (const [value,note,className] of details) {
+      const cell = tr.insertCell();
+      cell.textContent = value;
+      if (className) cell.className = className;
+      if (note) {
+        const detail = document.createElement('small');
+        detail.textContent = note;
+        cell.append(detail);
+      }
+    }
+  }
+  el('results').hidden = false;
+  el('resultsTitle').textContent = '試算結果｜已匯入 ' + WORK_MONTHS.filter(month => reports.has(month)).join('、') + ' 工';
+}
+
+el('loadReport').addEventListener('click', async () => {
+  const file = el('reportFile').files[0];
+  const month = el('reportMonth').value;
+  const status = el('importStatus');
+  if (!file) { status.textContent = '請先選擇速報表。'; return; }
+  if (!window.XLSX) { status.textContent = '試算表讀取工具未載入，請重新整理後再試。'; return; }
+  el('loadReport').disabled = true;
+  status.textContent = '正在讀取速報表…';
+  try {
+    const bytes = await file.arrayBuffer();
+    const book = XLSX.read(bytes, {type:'array'});
+    let records;
+    let error;
+    for (const name of book.SheetNames) {
+      try {
+        records = parseReport(XLSX.utils.sheet_to_json(book.Sheets[name], {header:1,defval:null}));
+        break;
+      } catch (problem) { error = problem; }
+    }
+    if (!records) throw error || new Error('找不到可讀取的工作表。');
+    reports.set(month,records);
+    renderResults();
+    status.textContent = month + ' 工已匯入 ' + records.size + ' 位千弘同仁。';
+  } catch (error) {
+    status.textContent = '匯入失敗。' + error.message;
+  } finally {
+    el('loadReport').disabled = false;
+  }
+});
