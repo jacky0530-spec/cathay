@@ -8,6 +8,7 @@
 <script type="module" src="auth.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script defer src="event_unit_bonus.js?v=duty12"></script>
+<script defer src="event_bonus_images.js?v=1"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -20,6 +21,12 @@
 .bonus-table td:not(:first-child){font-size:1rem;font-variant-numeric:tabular-nums}
 .bonus-table td.inline-gap small{font-size:.88rem}
 .bonus-results strong{font-size:1.45rem}
+.bonus-image-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.bonus-image-grid label{display:grid;gap:8px}.bonus-image-grid input{max-width:100%}
+.bonus-image-source{position:relative;display:table;max-width:100%;margin:8px 0}
+.bonus-image-source img{display:block;max-width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.bonus-image-box{position:absolute;border:2px solid #15744e;background:#2fb98f22;pointer-events:none}
+#imageImport textarea{width:100%;font:inherit;font-family:monospace;white-space:pre;overflow:auto;min-height:125px}
 </style>
 </head>
 <body class="hub-page"><main class="hub-shell">
@@ -35,6 +42,7 @@
 <p>每期選對工作月再匯入，可在同一頁累加各期速報，依匯入紀錄最早達標月份計獎。同一期重傳會取代該期資料。檔案在瀏覽器內處理，重新整理頁面需重新匯入。</p>
 <p id="importStatus" role="status"></p>
 </section>
+<section class="bonus-panel" id="imageImport"></section>
 <section class="bonus-panel" id="results" hidden aria-labelledby="resultsTitle">
 <h2 id="resultsTitle">試算結果</h2>
 <div class="bonus-results">
