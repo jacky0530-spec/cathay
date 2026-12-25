@@ -14,9 +14,9 @@ function amount(value) {
 }
 
 function parseReport(rows) {
-  const headerIndex = rows.findIndex(row => row.some(cell => normalize(cell) === '13工責任額') &&
+  const headerIndex = rows.findIndex(row => row.some(cell => normalize(cell) === '12工責任額') &&
     row.some(cell => normalize(cell).includes('A&H業績FYP')));
-  if (headerIndex < 0) throw new Error('找不到高峰速報表表頭。請匯入含 13 工責任額和 A&H 業績 FYP 的檔案。');
+  if (headerIndex < 0) throw new Error('找不到高峰速報表表頭。請匯入含 12 工責任額和 A&H 業績 FYP 的檔案。');
   const header = rows[headerIndex].map(normalize);
   const find = label => header.indexOf(label);
   const rawFyp = header.findIndex((label,index) =>
@@ -30,7 +30,7 @@ function parseReport(rows) {
   const codeCol = Math.max(find('代號'), upper.indexOf('代號'));
   const sequenceCol = Math.max(find('序號'), upper.indexOf('序號'));
   const rankCol = Math.max(find('入選排名'), upper.indexOf('入選排名'));
-  const goal = find('13工責任額');
+  const goal = find('12工責任額');
   const productionColumns = WORK_MONTHS.map(month => find(month + '工業績')).filter(index => index >= 0);
   const security = header.findIndex(label => label.startsWith('證券扣除'));
   const retention = find('13個月');

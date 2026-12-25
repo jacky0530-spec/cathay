@@ -54,7 +54,7 @@
   <p style="color:#087b48;font-weight:650">數字欄位可直接輸入，灰色的「0」只是提示；未填的 P 數自動視為 0。職級責任額仍需另外輸入才能判斷獎金資格。</p>
   <div class="ah-form">
    <div class="ah-control"><label for="baseFyp">本競賽期間基礎 FYP（P）</label><input id="baseFyp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"><small>包含 A&amp;H 原始 FYP、投資型 P；不含證券 P 與加計 P</small></div>
-   <div class="ah-control"><label for="dutyP">115 年第 13 工作月職級責任額（P）</label><input id="dutyP" type="number" min="0" step="0.01" placeholder="依職級輸入"><small>個人組基本門檻：100P＋本欄責任額</small></div>
+   <div class="ah-control"><label for="dutyP">115 年第 12 工作月職級責任額（P）</label><input id="dutyP" type="number" min="0" step="0.01" placeholder="依職級輸入"><small>個人組基本門檻：100P＋本欄責任額</small></div>
    <div class="ah-control"><label for="investmentP">上述基礎 FYP 內的投資型 P</label><input id="investmentP" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"><small>個人組累計採計上限 50P</small></div>
    <div class="ah-control"><label for="priorOverP">115 年 12 工已核可移轉的超額業績（P）</label><input id="priorOverP" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"><small>限依規定勾選、確定計入本競賽之部分；不含 A&amp;H 加計</small></div>
    <div class="ah-control"><label for="priorDeficitP">115 年 12 工未達責任額須補足（P）</label><input id="priorDeficitP" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"><small>與前項分開填寫，不得重複計算</small></div>
@@ -157,7 +157,7 @@ function calculate(){
  get('formulaBonus').textContent=money(theoretical);
  get('payableBonus').textContent=certainPass?money(theoretical):'尚未符合／待審核';
  const messages=[];
- if(duty===null) messages.push('尚未輸入 115 年第 13 工責任額，無法檢核基本 FYP 門檻');
+ if(duty===null) messages.push('尚未輸入 115 年第 12 工責任額，無法檢核基本 FYP 門檻');
  else if(!basePass)messages.push('基本 FYP 尚差 '+pText(Math.max(0,threshold-eligibleBase))+'（門檻 '+pText(threshold)+'）');
  else messages.push('基本 FYP 已達 '+pText(threshold)+' 門檻');
  if(!ahPass)messages.push('A&H 原始實績尚差 '+pText(24-ah)+' 才達 24P 門檻');
