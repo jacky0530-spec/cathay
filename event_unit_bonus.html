@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="hub-ui.css">
 <script type="module" src="auth.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="event_unit_bonus.js?v=rank-fields"></script>
+<script defer src="event_unit_bonus.js?v=rank-compact"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -16,6 +16,7 @@
 .bonus-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:16px}
 .bonus-results div{background:#eaf5ef;border-radius:10px;padding:12px}.bonus-results div:nth-child(2){background:#eaf2ff}.bonus-results div:last-child{background:#fff4dc}.bonus-results strong{display:block;font-size:1.3rem}
 .table-scroll{overflow:auto}.bonus-table{border-collapse:collapse;width:100%;min-width:950px;font-size:.9rem}.bonus-table :is(th,td){padding:9px;border-bottom:1px solid #dce8e1;text-align:right}.bonus-table th:first-child,.bonus-table td:first-child{text-align:left;position:sticky;left:0;background:#fff}.bonus-table thead th{background:#edf4f0;color:#244c3b}.bonus-table td small{display:block;color:#536e61}.bonus-table .award{font-weight:800;color:#125737}.bonus-table .conditional{color:#80500c}.bonus-table .inline-gap small{color:#9b3b21;font-weight:800;white-space:nowrap}.gap-table{min-width:330px;margin-bottom:16px}.bonus-panel summary{cursor:pointer;font-weight:700}.bonus-panel a{color:#12664d}
+.compact-detail{min-width:785px}.compact-detail :is(th,td){padding:6px 7px}.compact-detail th,.compact-detail td:nth-child(2){white-space:nowrap}.compact-detail td small{white-space:nowrap}
 </style>
 </head>
 <body class="hub-page"><main class="hub-shell">
@@ -54,11 +55,8 @@
 <table class="bonus-table gap-table"><thead><tr><th scope="col">同仁</th><th scope="col">百 P 差額</th><th scope="col">A&amp;H 差額</th></tr></thead><tbody id="gapRows"></tbody></table>
 </div>
 </section>
-<div class="bonus-controls">
-<label>明細排序<select id="detailSort"><option value="rank">高峰排名（速報序號由小到大）</option><option value="entryRank">入選排名（名次由前到後）</option><option value="rankBonus">名次獎（獎金由高到低）</option><option value="unit">單位達標獎（獎金由高到低）</option></select></label>
-</div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="獎金試算明細">
-<table class="bonus-table"><thead><tr><th scope="col">同仁</th><th scope="col">高峰排名（序號）</th><th scope="col">入選排名</th><th scope="col">原始累計 FYP</th><th scope="col">13 工責任額</th><th scope="col">A&amp;H 實績（門檻 24P）</th><th scope="col">百 P 獎</th><th scope="col">單位 A&amp;H 獎</th><th scope="col">單位入選／名次獎</th><th scope="col">公司 A&amp;H 獎</th></tr></thead><tbody id="bonusRows"></tbody></table>
+<table class="bonus-table compact-detail"><thead><tr><th scope="col">同仁</th><th scope="col">高峰排名</th><th scope="col">原始累計 FYP</th><th scope="col">13 工責任</th><th scope="col">A&amp;H 實績</th><th scope="col">百 P 獎</th><th scope="col">單位 A&amp;H 獎</th><th scope="col">入選／名次獎</th><th scope="col">公司 A&amp;H 獎</th></tr></thead><tbody id="bonusRows"></tbody></table>
 </div>
 </section>
 <section class="bonus-panel">

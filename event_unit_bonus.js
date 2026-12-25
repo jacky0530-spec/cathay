@@ -148,16 +148,9 @@ function renderDepartmentTotals(records) {
 }
 
 const hasRank = rank => Number.isInteger(rank) && rank > 0;
-function sortDetails(records, mode) {
-  if (mode === 'unit') return records;
-  const index = row => {
-    const rank = mode === 'rank' ? row.summitRank : row.rank;
-    return hasRank(rank) ? rank : Infinity;
-  };
-  return [...records].sort((a,b) =>
-    (mode === 'rankBonus' ? b.rankBonus - a.rankBonus : 0) ||
-    (index(a) === index(b) ? 0 : index(a) < index(b) ? -1 : 1)
-  );
+function sortDetails(records) {
+  const index = row => hasRank(row.summitRank) ? row.summitRank : Infinity;
+  return [...records].sort((a,b) => (index(a) - index(b)) || 0);
 }
 
 function renderResults() {
@@ -173,7 +166,7 @@ function renderResults() {
   el('splitDetail').textContent = '推展處 40% ／ 單位 60%';
   const body = el('bonusRows');
   body.replaceChildren();
-  for (const row of sortDetails(records, el('detailSort').value)) {
+  for (const row of sortDetails(records)) {
     const tr = body.insertRow();
     const gaps = targetGaps(row);
     const awardDetail = (prize, month, gap) => {
@@ -184,8 +177,7 @@ function renderResults() {
     };
     const details = [
       [row.name,row.department+'・'+row.month+' 工速報'],
-      [hasRank(row.summitRank) ? '第 '+row.summitRank.toLocaleString('zh-TW')+' 名' : '—',''],
-      [hasRank(row.rank) ? '第 '+row.rank.toLocaleString('zh-TW')+' 名' : '—',''],
+      [hasRank(row.summitRank) ? row.summitRank.toLocaleString('zh-TW') : '—',''],
       [row.fyp === null ? '待核對' : points(row.fyp), row.reviewBase ? '證券 P 待核對' : ''],
       [row.target === null ? '待核對' : points(row.target),''],
       [row.ah === null ? '待核對' : points(row.ah),''],
@@ -208,10 +200,6 @@ function renderResults() {
   el('results').hidden = false;
   el('resultsTitle').textContent = '試算結果｜已匯入 ' + WORK_MONTHS.filter(month => reports.has(month)).join('、') + ' 工';
 }
-
-el('detailSort').addEventListener('change', () => {
-  if (reports.size) renderResults();
-});
 
 el('loadReport').addEventListener('click', async () => {
   const file = el('reportFile').files[0];
