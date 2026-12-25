@@ -29,6 +29,7 @@ function parseReport(rows) {
   const codeCol = Math.max(find('代號'), upper.indexOf('代號'));
   const rankCol = Math.max(find('入選排名'), upper.indexOf('入選排名'));
   const goal = find('13工責任額');
+  const productionColumns = WORK_MONTHS.map(month => find(month + '工業績')).filter(index => index >= 0);
   const security = header.findIndex(label => label.startsWith('證券扣除'));
   const retention = find('13個月');
   if ([nameCol,unitCol,codeCol,rankCol,goal,rawFyp,ah].some(index => index < 0)) {
@@ -42,6 +43,7 @@ function parseReport(rows) {
     if (!code || !name) continue;
     const record = {
       code, name, fyp:amount(row[rawFyp]), target:amount(row[goal]), ah:amount(row[ah]),
+      hasMonthlyProduction:productionColumns.some(index => amount(row[index]) > 0),
       rank:amount(row[rankCol]), retention:row[retention] ?? '',
       securities:amount(row[security])
     };
@@ -84,8 +86,36 @@ function calculateAwards(snapshots) {
   }).sort((a,b) => (b.hundred+b.unitAH) - (a.hundred+a.unitAH) || (b.fyp ?? -Infinity) - (a.fyp ?? -Infinity));
 }
 
+function targetGaps(row) {
+  return {
+    hundred:row.fyp === null || row.target === null || row.target < 0 ? null : Math.max(0,100*P + row.target - row.fyp),
+    health:row.ah === null ? null : Math.max(0,24*P - row.ah)
+  };
+}
+
+function renderGaps(records) {
+  const body = el('gapRows');
+  body.replaceChildren();
+  for (const row of records) {
+    if (!(row.fyp > 0 || row.ah > 0 || row.hasMonthlyProduction)) continue;
+    const gaps = targetGaps(row);
+    if (!(gaps.hundred > 0 || gaps.health > 0)) continue;
+    const entry = body.insertRow();
+    entry.insertCell().textContent = row.name + '（' + row.month + ' 工）';
+    for (const gap of [gaps.hundred,gaps.health]) {
+      const cell = entry.insertCell();
+      cell.textContent = gap === null ? '待核對' : gap === 0 ? '已達標' :
+        '差 ' + (gap/P).toLocaleString('zh-TW',{minimumFractionDigits:1,maximumFractionDigits:4}) + 'P';
+      if (gap > 0) cell.className = 'conditional';
+    }
+  }
+  el('gapEmpty').hidden = body.rows.length > 0;
+  el('gapTable').hidden = body.rows.length === 0;
+}
+
 function renderResults() {
   const records = calculateAwards(reports);
+  renderGaps(records);
   const total = key => records.reduce((sum,row) => sum + row[key],0);
   const hundred = total('hundred'), health = total('unitAH'), unit = hundred + health;
   el('hundredTotal').textContent = money(hundred);
