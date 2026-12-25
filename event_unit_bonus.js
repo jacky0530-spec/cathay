@@ -28,13 +28,14 @@ function parseReport(rows) {
   const unitCol = Math.max(find('單位'), upper.indexOf('單位'));
   const departmentCol = Math.max(find('推展處'), upper.indexOf('推展處'));
   const codeCol = Math.max(find('代號'), upper.indexOf('代號'));
+  const sequenceCol = Math.max(find('序號'), upper.indexOf('序號'));
   const rankCol = Math.max(find('入選排名'), upper.indexOf('入選排名'));
   const goal = find('13工責任額');
   const productionColumns = WORK_MONTHS.map(month => find(month + '工業績')).filter(index => index >= 0);
   const security = header.findIndex(label => label.startsWith('證券扣除'));
   const retention = find('13個月');
-  if ([nameCol,Math.max(unitCol,departmentCol),codeCol,rankCol,goal,rawFyp,ah].some(index => index < 0)) {
-    throw new Error('缺少姓名、單位、代號、入選排名或不含加計的試算欄位。');
+  if ([nameCol,Math.max(unitCol,departmentCol),codeCol,sequenceCol,rankCol,goal,rawFyp,ah].some(index => index < 0)) {
+    throw new Error('缺少姓名、單位、代號、序號、入選排名或不含加計的試算欄位。');
   }
   const records = new Map();
   for (const row of rows.slice(headerIndex+1)) {
@@ -46,7 +47,7 @@ function parseReport(rows) {
     const record = {
       code, name, department, fyp:amount(row[rawFyp]), target:amount(row[goal]), ah:amount(row[ah]),
       hasMonthlyProduction:productionColumns.some(index => amount(row[index]) > 0),
-      rank:amount(row[rankCol]), retention:row[retention] ?? '',
+      summitRank:amount(row[sequenceCol]), rank:amount(row[rankCol]), retention:row[retention] ?? '',
       securities:amount(row[security])
     };
     if (records.has(code)) throw new Error('同一份報表有重複代號，請先核對資料。');
@@ -149,7 +150,10 @@ function renderDepartmentTotals(records) {
 const hasRank = rank => Number.isInteger(rank) && rank > 0;
 function sortDetails(records, mode) {
   if (mode === 'unit') return records;
-  const index = row => hasRank(row.rank) ? row.rank : Infinity;
+  const index = row => {
+    const rank = mode === 'rank' ? row.summitRank : row.rank;
+    return hasRank(rank) ? rank : Infinity;
+  };
   return [...records].sort((a,b) =>
     (mode === 'rankBonus' ? b.rankBonus - a.rankBonus : 0) ||
     (index(a) === index(b) ? 0 : index(a) < index(b) ? -1 : 1)
@@ -180,7 +184,8 @@ function renderResults() {
     };
     const details = [
       [row.name,row.department+'・'+row.month+' 工速報'],
-      [hasRank(row.rank) ? '第 '+row.rank.toLocaleString('zh-TW')+' 名' : '—',hasRank(row.rank) ? '全國速報' : '無速報排名'],
+      [hasRank(row.summitRank) ? '第 '+row.summitRank.toLocaleString('zh-TW')+' 名' : '—',''],
+      [hasRank(row.rank) ? '第 '+row.rank.toLocaleString('zh-TW')+' 名' : '—',''],
       [row.fyp === null ? '待核對' : points(row.fyp), row.reviewBase ? '證券 P 待核對' : ''],
       [row.target === null ? '待核對' : points(row.target),''],
       [row.ah === null ? '待核對' : points(row.ah),''],

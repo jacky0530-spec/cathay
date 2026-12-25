@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="hub-ui.css">
 <script type="module" src="auth.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="event_unit_bonus.js?v=rank"></script>
+<script defer src="event_unit_bonus.js?v=rank-fields"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -55,16 +55,16 @@
 </div>
 </section>
 <div class="bonus-controls">
-<label>明細排序<select id="detailSort"><option value="rank">高峰排名（名次由前到後）</option><option value="rankBonus">名次獎（獎金由高到低）</option><option value="unit">單位達標獎（獎金由高到低）</option></select></label>
+<label>明細排序<select id="detailSort"><option value="rank">高峰排名（速報序號由小到大）</option><option value="entryRank">入選排名（名次由前到後）</option><option value="rankBonus">名次獎（獎金由高到低）</option><option value="unit">單位達標獎（獎金由高到低）</option></select></label>
 </div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="獎金試算明細">
-<table class="bonus-table"><thead><tr><th scope="col">同仁</th><th scope="col">高峰排名</th><th scope="col">原始累計 FYP</th><th scope="col">13 工責任額</th><th scope="col">A&amp;H 實績（門檻 24P）</th><th scope="col">百 P 獎</th><th scope="col">單位 A&amp;H 獎</th><th scope="col">單位入選／名次獎</th><th scope="col">公司 A&amp;H 獎</th></tr></thead><tbody id="bonusRows"></tbody></table>
+<table class="bonus-table"><thead><tr><th scope="col">同仁</th><th scope="col">高峰排名（序號）</th><th scope="col">入選排名</th><th scope="col">原始累計 FYP</th><th scope="col">13 工責任額</th><th scope="col">A&amp;H 實績（門檻 24P）</th><th scope="col">百 P 獎</th><th scope="col">單位 A&amp;H 獎</th><th scope="col">單位入選／名次獎</th><th scope="col">公司 A&amp;H 獎</th></tr></thead><tbody id="bonusRows"></tbody></table>
 </div>
 </section>
 <section class="bonus-panel">
 <details open><summary>試算規則與核發條件</summary>
 <p>百 P 依「100P＋13 工責任額」檢核。單位 A&amp;H 依公告範例獨立檢核 24P。兩項各自按最早達成工作月計獎：13 工 4,000 元、1 工 3,000 元、2 工 1,500 元、3 工 1,000 元。1P＝10,000 元 FYP。速報表的「不含加計」欄用於計獎。</p>
-<p>單位入選獎同時檢核百 P、A&amp;H 與全國排名。第 1～20 名 20,000 元、第 21～90 名 10,000 元、第 91～1,350 名 5,000 元，各取一檔，出國資格及繼續率依正式核定。單位獎由推展處負擔 40%、單位 60%。</p>
+<p>單位入選獎同時檢核百 P、A&amp;H 與報表的入選排名。第 1～20 名 20,000 元、第 21～90 名 10,000 元、第 91～1,350 名 5,000 元，各取一檔，出國資格及繼續率依正式核定。單位獎由推展處負擔 40%、單位 60%。</p>
 <p>公司 A&amp;H 獎依超過 24P 的整 P × 1,000 元，另須符合基本 FYP、13 個月繼續率及法令遵循條件。速報中的繼續率符號及資格需核實，入選獎與公司 A&amp;H 候選金額獨立顯示。<a href="event_rules.html#award">查看公司高峰會辦法</a></p>
 </details>
 </section>
