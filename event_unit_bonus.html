@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>千弘推展處高峰會獎金試算</title>
+<title>高峰會獎金試算</title>
 <link rel="stylesheet" href="hub-ui.css">
 <script type="module" src="auth.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="event_unit_bonus.js?v=inline-gap"></script>
+<script defer src="event_unit_bonus.js?v=departments"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -20,9 +20,9 @@
 </head>
 <body class="hub-page"><main class="hub-shell">
 <div class="hub-topbar"><a class="hub-logout" href="event.html">‹ 返回高峰會專區</a></div>
-<section class="hub-hero hub-hero--small"><h1>千弘推展處高峰會獎金試算</h1><p>116 年日本東北高峰會 · 單位達標獎、入選獎與公司 A&amp;H 獎金</p></section>
+<section class="hub-hero hub-hero--small"><h1>高峰會獎金試算</h1><p>116 年日本東北高峰會 · 單位達標獎、入選獎與公司 A&amp;H 獎金</p></section>
 <section class="bonus-panel">
-<h2>匯入千弘高峰速報表</h2>
+<h2>匯入高峰速報表</h2>
 <div class="bonus-controls">
 <label>速報表工作月<select id="reportMonth"><option value="13">13 工</option><option value="1">1 工</option><option value="2">2 工</option><option value="3">3 工</option></select></label>
 <label>高峰速報表<input id="reportFile" type="file" accept=".xlsx,.xls,.csv"></label>
@@ -39,6 +39,13 @@
 <div>兩項達標獎合計<strong id="unitTotal"></strong></div>
 <div>達標獎分攤<strong id="splitTotal"></strong><small id="splitDetail"></small></div>
 </div>
+<section aria-labelledby="departmentTitle">
+<h3 id="departmentTitle">各推展處累計</h3>
+<p>按報表的推展處分組。報表只提供「單位」時，採用該欄名稱。同一同仁的累計業績採最後一期匯入的速報值，獎金採本頁所列辦法。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="各推展處累計">
+<table class="bonus-table"><thead><tr><th scope="col">推展處／單位</th><th scope="col">人數</th><th scope="col">原始累計 FYP</th><th scope="col">A&amp;H 實績</th><th scope="col">百 P 獎</th><th scope="col">單位 A&amp;H 獎</th><th scope="col">達標獎合計</th><th scope="col">推展處 40%／單位 60%</th><th scope="col">入選獎待核定</th><th scope="col">公司 A&amp;H 獎待核定</th></tr></thead><tbody id="departmentRows"></tbody></table>
+</div>
+</section>
 <section aria-labelledby="gapTitle">
 <h3 id="gapTitle">有業績同仁｜未達標差額</h3>
 <p>百 P 以 100P＋13 工責任額計算，A&amp;H 以 24P 計算。當月有業績但累計因扣補為負，仍依表列累計計算差額。</p>

@@ -26,23 +26,25 @@ function parseReport(rows) {
   const upper = (rows[headerIndex-1] || []).map(normalize);
   const nameCol = Math.max(find('姓名'), upper.indexOf('姓名'));
   const unitCol = Math.max(find('單位'), upper.indexOf('單位'));
+  const departmentCol = Math.max(find('推展處'), upper.indexOf('推展處'));
   const codeCol = Math.max(find('代號'), upper.indexOf('代號'));
   const rankCol = Math.max(find('入選排名'), upper.indexOf('入選排名'));
   const goal = find('13工責任額');
   const productionColumns = WORK_MONTHS.map(month => find(month + '工業績')).filter(index => index >= 0);
   const security = header.findIndex(label => label.startsWith('證券扣除'));
   const retention = find('13個月');
-  if ([nameCol,unitCol,codeCol,rankCol,goal,rawFyp,ah].some(index => index < 0)) {
+  if ([nameCol,Math.max(unitCol,departmentCol),codeCol,rankCol,goal,rawFyp,ah].some(index => index < 0)) {
     throw new Error('缺少姓名、單位、代號、入選排名或不含加計的試算欄位。');
   }
   const records = new Map();
   for (const row of rows.slice(headerIndex+1)) {
-    if (!normalize(row[unitCol]).includes('千弘')) continue;
     const code = normalize(row[codeCol]);
     const name = String(row[nameCol] ?? '').trim();
-    if (!code || !name) continue;
+    if (!code || !name || code === '代號' || name === '姓名') continue;
+    if ([rawFyp,ah,goal].every(index => amount(row[index]) === null)) continue;
+    const department = normalize(row[departmentCol]) || normalize(row[unitCol]) || '報表未列推展處';
     const record = {
-      code, name, fyp:amount(row[rawFyp]), target:amount(row[goal]), ah:amount(row[ah]),
+      code, name, department, fyp:amount(row[rawFyp]), target:amount(row[goal]), ah:amount(row[ah]),
       hasMonthlyProduction:productionColumns.some(index => amount(row[index]) > 0),
       rank:amount(row[rankCol]), retention:row[retention] ?? '',
       securities:amount(row[security])
@@ -50,7 +52,7 @@ function parseReport(rows) {
     if (records.has(code)) throw new Error('同一份報表有重複代號，請先核對資料。');
     records.set(code, record);
   }
-  if (!records.size) throw new Error('這份高峰速報表找不到千弘推展處人員。');
+  if (!records.size) throw new Error('這份高峰速報表沒有可試算的同仁資料。');
   return records;
 }
 
@@ -104,7 +106,7 @@ function renderGaps(records) {
     const gaps = targetGaps(row);
     if (!(gaps.hundred > 0 || gaps.health > 0)) continue;
     const entry = body.insertRow();
-    entry.insertCell().textContent = row.name + '（' + row.month + ' 工）';
+    entry.insertCell().textContent = row.name + '（' + row.department + '・' + row.month + ' 工）';
     for (const gap of [gaps.hundred,gaps.health]) {
       const cell = entry.insertCell();
       cell.textContent = gap === null ? '待核對' : gap === 0 ? '已達標' : gapLabel(gap);
@@ -115,9 +117,39 @@ function renderGaps(records) {
   el('gapTable').hidden = body.rows.length === 0;
 }
 
+function summarizeDepartments(records) {
+  const departments = new Map();
+  for (const row of records) {
+    if (!departments.has(row.department)) {
+      departments.set(row.department,{count:0,fyp:0,ah:0,hasFyp:false,hasAH:false,hundred:0,unitAH:0,rankBonus:0,companyAH:0});
+    }
+    const group = departments.get(row.department);
+    group.count++;
+    for (const key of ['fyp','ah','hundred','unitAH','rankBonus','companyAH']) group[key] += row[key] ?? 0;
+    group.hasFyp ||= row.fyp !== null;
+    group.hasAH ||= row.ah !== null;
+  }
+  return [...departments.entries()].sort(([a],[b]) => a.localeCompare(b,'zh-TW'));
+}
+
+function renderDepartmentTotals(records) {
+  const body = el('departmentRows');
+  body.replaceChildren();
+  for (const [department,group] of summarizeDepartments(records)) {
+    const row = body.insertRow();
+    const unit = group.hundred + group.unitAH;
+    for (const value of [department,group.count,group.hasFyp ? points(group.fyp) : '待核對',
+      group.hasAH ? points(group.ah) : '待核對',money(group.hundred),money(group.unitAH),
+      money(unit),money(unit*.4)+'／'+money(unit*.6),money(group.rankBonus),money(group.companyAH)]) {
+      row.insertCell().textContent = value;
+    }
+  }
+}
+
 function renderResults() {
   const records = calculateAwards(reports);
   renderGaps(records);
+  renderDepartmentTotals(records);
   const total = key => records.reduce((sum,row) => sum + row[key],0);
   const hundred = total('hundred'), health = total('unitAH'), unit = hundred + health;
   el('hundredTotal').textContent = money(hundred);
@@ -137,7 +169,7 @@ function renderResults() {
       return ['未達標', '', ''];
     };
     const details = [
-      [row.name,row.month+' 工速報'],
+      [row.name,row.department+'・'+row.month+' 工速報'],
       [row.fyp === null ? '待核對' : points(row.fyp), row.reviewBase ? '證券 P 待核對' : ''],
       [row.target === null ? '待核對' : points(row.target),''],
       [row.ah === null ? '待核對' : points(row.ah),''],
@@ -183,7 +215,7 @@ el('loadReport').addEventListener('click', async () => {
     if (!records) throw error || new Error('找不到可讀取的工作表。');
     reports.set(month,records);
     renderResults();
-    status.textContent = month + ' 工已匯入 ' + records.size + ' 位千弘同仁。';
+    status.textContent = month + ' 工已匯入 ' + records.size + ' 位同仁，涵蓋 ' + new Set(Array.from(records.values(), row => row.department)).size + ' 個推展處／單位。';
   } catch (error) {
     status.textContent = '匯入失敗。' + error.message;
   } finally {
