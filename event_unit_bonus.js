@@ -275,7 +275,7 @@ async function readReportFile(file) {
   throw error || new Error('找不到可讀取的工作表。');
 }
 
-function findVerifiedDecreases(previous, verified) {
+function compareVerifiedReports(previous, verified, decreasesOnly = true) {
   const changes = [];
   let matched = 0, missingValues = 0;
   for (const [code,row] of previous) {
@@ -287,7 +287,7 @@ function findVerifiedDecreases(previous, verified) {
         missingValues++;
         continue;
       }
-      if (next[field] < row[field]) changes.push({code,name:row.name,department:row.department,field,label,before:row[field],after:next[field]});
+      if (decreasesOnly ? next[field] < row[field] : next[field] !== row[field]) changes.push({code,name:row.name,department:row.department,field,label,before:row[field],after:next[field]});
     }
   }
   return {changes,matched,missingValues};
@@ -305,30 +305,54 @@ let pendingVerification;
 const reconcileStatus = el('reconcileStatus');
 const reconcileTable = el('reconcileChanges');
 const verifiedFile = el('verifiedReportFile');
+const verifiedMonth = el('verifiedMonth');
+const previousComparison = el('previousComparison');
+let comparisonMonths = [];
+const priorMonthOf = month => WORK_MONTHS[WORK_MONTHS.indexOf(month)-1];
 function clearVerification() {
   pendingVerification = null;
   reconcileTable.hidden = true;
+  previousComparison.hidden = true;
+  comparisonMonths = [];
+  el('previousComparisonRows').replaceChildren();
   el('reconcileRows').replaceChildren();
 }
-verifiedFile.addEventListener('change', () => {
+for (const input of [verifiedFile,verifiedMonth]) input.addEventListener('change', () => {
   clearVerification();
   reconcileStatus.textContent = '';
 });
 
 el('compareVerified').addEventListener('click', async () => {
   const file = verifiedFile.files[0];
-  const baseline = reports.get('13');
+  const month = verifiedMonth.value, previousMonth = priorMonthOf(month);
+  const baseline = reports.get(month), previous = reports.get(previousMonth);
   clearVerification();
-  if (!baseline) {reconcileStatus.textContent = '請先將原 13 工速報匯入試算。';return;}
-  if (!file) {reconcileStatus.textContent = '請選擇 13 工核實報表。';return;}
+  if (!baseline && !previous) {reconcileStatus.textContent = '請先匯入 '+month+' 工'+(previousMonth ? '或 '+previousMonth+' 工' : '')+'速報。';return;}
+  if (!file) {reconcileStatus.textContent = '請選擇 '+month+' 工核實報表。';return;}
   const button = el('compareVerified');
   button.disabled = true;
   reconcileStatus.textContent = '正在依同仁代號比對…';
   try {
     const verified = await readReportFile(file);
-    if (baseline !== reports.get('13') || file !== verifiedFile.files[0]) throw new Error('比對期間資料已變更，請重新比對。');
-    const {changes,matched,missingValues} = findVerifiedDecreases(baseline,verified);
-    if (!matched) throw new Error('兩份報表沒有相同的同仁代號。');
+    if (baseline !== reports.get(month) || previous !== reports.get(previousMonth) ||
+        month !== verifiedMonth.value || file !== verifiedFile.files[0]) throw new Error('比對期間資料已變更，請重新比對。');
+    comparisonMonths = [month,previousMonth];
+    const {changes,matched,missingValues} = compareVerifiedReports(baseline ?? new Map(),verified);
+    const crossMonth = previous ? compareVerifiedReports(previous,verified,false) : null;
+    if (crossMonth?.changes.length) {
+      el('previousComparisonTitle').textContent = previousMonth+' 工速報 → '+month+' 工核實｜僅供核對';
+      const body = el('previousComparisonRows');
+      for (const change of crossMonth.changes) {
+        const tr = body.insertRow();
+        const difference = change.after-change.before;
+        for (const value of [change.name+'（'+change.department+'）',change.label,
+          precisePoints(change.before),precisePoints(change.after),(difference > 0 ? '+' : '')+precisePoints(difference)]) {
+          tr.insertCell().textContent = value;
+        }
+      }
+      previousComparison.hidden = false;
+    }
+    if (!matched && !crossMonth?.matched) throw new Error('所選速報與核實報表無相同的同仁代號。');
     const body = el('reconcileRows');
     const entries = changes.map(change => {
       const tr = body.insertRow();
@@ -343,12 +367,18 @@ el('compareVerified').addEventListener('click', async () => {
       return {change,checkbox};
     });
     if (entries.length) {
-      pendingVerification = {baseline,entries};
+      pendingVerification = {month,baseline,entries};
       reconcileTable.hidden = false;
     }
-    reconcileStatus.textContent = '比對 '+matched+' 位同仁，找到 '+entries.length+' 項減少。' +
-      (baseline.size > matched ? ' 速報另有 '+(baseline.size-matched)+' 位在核實報表找不到。' : '') +
-      (missingValues ? ' '+missingValues+' 個欄位缺值，需另行核對。' : '');
+    const currentNote = baseline
+      ? month+' 工同月比對 '+matched+' 位，找到 '+entries.length+' 項減少。' +
+        (baseline.size > matched ? ' '+(baseline.size-matched)+' 位未配對。' : '') +
+        (missingValues ? ' '+missingValues+' 個欄位缺值。' : '')
+      : '尚未匯入 '+month+' 工速報，補匯後才能勾選同月調整。';
+    const previousNote = crossMonth
+      ? ' 與 '+previousMonth+' 工速報配對 '+crossMonth.matched+' 位，列出 '+crossMonth.changes.length+' 項跨月差額。'
+      : previousMonth ? ' 尚未匯入 '+previousMonth+' 工速報。' : '';
+    reconcileStatus.textContent = currentNote + previousNote;
   } catch (error) {
     reconcileStatus.textContent = '無法比對。'+error.message;
   } finally {
@@ -358,20 +388,20 @@ el('compareVerified').addEventListener('click', async () => {
 
 el('applyVerified').addEventListener('click', () => {
   if (!pendingVerification) return;
-  const {baseline,entries} = pendingVerification;
-  if (baseline !== reports.get('13')) {
+  const {month,baseline,entries} = pendingVerification;
+  if (baseline !== reports.get(month)) {
     clearVerification();
-    reconcileStatus.textContent = '13 工速報已變更，請重新比對。';
+    reconcileStatus.textContent = month+' 工速報已變更，請重新比對。';
     return;
   }
   const selected = entries.filter(entry=>entry.checkbox.checked).map(entry=>entry.change);
   if (!selected.length) {reconcileStatus.textContent = '請勾選要採用的核實項目。';return;}
-  reports.set('13',applyVerifiedDecreases(baseline,selected));
+  reports.set(month,applyVerifiedDecreases(baseline,selected));
   renderResults();
   describeSnapshots();
   const saveWarning = keepSnapshots.checked ? saveSnapshots() : '';
   clearVerification();
-  reconcileStatus.textContent = '已調整 '+selected.length+' 項 13 工業績，並依各期速報重新試算獎金。'+saveWarning;
+  reconcileStatus.textContent = '已調整 '+selected.length+' 項 '+month+' 工業績，並依各期速報重新試算獎金。'+saveWarning;
 });
 
 el('loadReport').addEventListener('click', async () => {
@@ -389,9 +419,9 @@ el('loadReport').addEventListener('click', async () => {
       return;
     }
     reports.set(month,records);
-    if (month === '13' && pendingVerification) {
+    if (comparisonMonths.includes(month)) {
       clearVerification();
-      reconcileStatus.textContent = '13 工速報已更新。請重新比對核實報表。';
+      reconcileStatus.textContent = month+' 工速報已更新。請重新比對核實報表。';
     }
     renderResults();
     describeSnapshots();

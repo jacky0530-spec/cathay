@@ -6,7 +6,7 @@
 <title>高峰會獎金試算｜免登入版</title>
 <link rel="stylesheet" href="hub-ui.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="event_unit_bonus.js?v=reconcile13"></script>
+<script defer src="event_unit_bonus.js?v=reconcile-month"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -38,16 +38,24 @@
 <p id="importStatus" role="status"></p>
 </section>
 <section class="bonus-panel">
-<details><summary>13 工核實比對</summary>
-<p>先匯入原 13 工速報，再選擇同一期、同欄位的核實報表。以同仁代號比對，只列出低於目前試算基準的累計 FYP 或 A&amp;H。勾選確認後，只修正所選的 13 工數值。</p>
+<details><summary>工作月核實比對</summary>
+<p>先匯入各期速報，選擇核實報表實際對應的工作月，再上傳報表。以同仁代號比對累計 FYP 與 A&amp;H。同一期的減少項目可以逐項採用，前一工的差額僅供核對。</p>
 <div class="bonus-controls">
-<label>13 工核實報表<input id="verifiedReportFile" type="file" accept=".xlsx,.xls,.csv"></label>
+<label>核實工作月<select id="verifiedMonth"><option value="13">13 工</option><option value="1">1 工</option><option value="2">2 工</option><option value="3">3 工</option></select></label>
+<label>核實報表<input id="verifiedReportFile" type="file" accept=".xlsx,.xls,.csv"></label>
 <button type="button" id="compareVerified">比對業績</button>
 </div>
 <p id="reconcileStatus" role="status"></p>
+<div id="previousComparison" hidden>
+<h3 id="previousComparisonTitle"></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="與前一工作月的差額">
+<table class="bonus-table gap-table"><thead><tr><th scope="col">同仁</th><th scope="col">業績項目</th><th scope="col">前一工速報</th><th scope="col">本工核實</th><th scope="col">跨月差額</th></tr></thead><tbody id="previousComparisonRows"></tbody></table>
+</div>
+</div>
 <div id="reconcileChanges" hidden>
-<div class="table-scroll" tabindex="0" role="region" aria-label="13 工核實差額">
-<table class="bonus-table gap-table"><thead><tr><th scope="col">採用</th><th scope="col">同仁</th><th scope="col">業績項目</th><th scope="col">目前 13 工</th><th scope="col">核實後</th><th scope="col">減少</th></tr></thead><tbody id="reconcileRows"></tbody></table>
+<h3>同一期減少項目｜可勾選修正</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="同工作月核實差額">
+<table class="bonus-table gap-table"><thead><tr><th scope="col">採用</th><th scope="col">同仁</th><th scope="col">業績項目</th><th scope="col">目前速報值</th><th scope="col">核實後</th><th scope="col">減少</th></tr></thead><tbody id="reconcileRows"></tbody></table>
 </div>
 <div class="bonus-controls"><button type="button" id="applyVerified">套用勾選項目並重算</button></div>
 </div>
