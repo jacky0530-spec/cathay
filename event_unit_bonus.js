@@ -201,6 +201,67 @@ function renderResults() {
   el('resultsTitle').textContent = '試算結果｜已匯入 ' + WORK_MONTHS.filter(month => reports.has(month)).join('、') + ' 工';
 }
 
+const snapshotStorage = 'cathay-bonus-month-history-v1:' + location.pathname;
+const keepSnapshots = el('keepSnapshots');
+
+function describeSnapshots() {
+  const loaded = WORK_MONTHS.filter(month => reports.has(month));
+  const missing = WORK_MONTHS.slice(0,WORK_MONTHS.indexOf(loaded.at(-1))).filter(month => !reports.has(month));
+  el('snapshotMonths').textContent = loaded.length ? '已匯入：' + loaded.join('、') + ' 工' : '尚未匯入速報。';
+  el('snapshotWarning').textContent = missing.length
+    ? '缺少 ' + missing.join('、') + ' 工速報。目前達標月份只依已匯入資料試算，補齊前期後才能確認級距。'
+    : '';
+}
+
+function saveSnapshots() {
+  try {
+    if (keepSnapshots.checked) {
+      const data = [...reports].map(([month,rows]) => [month,[...rows.values()]]);
+      localStorage.setItem(snapshotStorage,JSON.stringify(data));
+    } else {
+      localStorage.removeItem(snapshotStorage);
+    }
+    return '';
+  } catch {
+    return ' 此瀏覽器無法更新本機保存設定。';
+  }
+}
+
+keepSnapshots.addEventListener('change', () => {
+  const warning = saveSnapshots();
+  el('importStatus').textContent = warning.trim() || (keepSnapshots.checked
+    ? '已啟用本機保存，之後匯入的工作月也會保留。'
+    : '已移除本機保存的副本，這次開啟的試算資料仍可使用。');
+});
+
+function restoreSnapshots() {
+  try {
+    const stored = localStorage.getItem(snapshotStorage);
+    if (!stored) return;
+    const restored = new Map();
+    for (const [month,rows] of JSON.parse(stored)) {
+      if (!WORK_MONTHS.includes(month) || !Array.isArray(rows)) throw new Error('Invalid history');
+      const byCode = new Map();
+      for (const row of rows) {
+        if (!row || typeof row.code !== 'string' || typeof row.name !== 'string' ||
+            typeof row.department !== 'string' || ['fyp','target','ah'].some(key=>row[key] !== null && !Number.isFinite(row[key]))) {
+          throw new Error('Invalid report row');
+        }
+        byCode.set(row.code,row);
+      }
+      if (byCode.size) restored.set(month,byCode);
+    }
+    for (const [month,rows] of restored) reports.set(month,rows);
+    keepSnapshots.checked = true;
+    if (reports.size) renderResults();
+  } catch {
+    el('importStatus').textContent = '本機紀錄無法讀取，請重新匯入速報。';
+  }
+}
+
+restoreSnapshots();
+describeSnapshots();
+
 el('loadReport').addEventListener('click', async () => {
   const file = el('reportFile').files[0];
   const month = el('reportMonth').value;
@@ -221,9 +282,15 @@ el('loadReport').addEventListener('click', async () => {
       } catch (problem) { error = problem; }
     }
     if (!records) throw error || new Error('找不到可讀取的工作表。');
+    if (reports.has(month) && !window.confirm('已匯入 '+month+' 工資料。要用這份更正版取代該期並重新計算嗎？')) {
+      status.textContent = '已保留原本各期速報。';
+      return;
+    }
     reports.set(month,records);
     renderResults();
-    status.textContent = month + ' 工已匯入 ' + records.size + ' 位同仁，涵蓋 ' + new Set(Array.from(records.values(), row => row.department)).size + ' 個推展處／單位。';
+    describeSnapshots();
+    const saveWarning = keepSnapshots.checked ? saveSnapshots() : '';
+    status.textContent = month + ' 工已匯入 ' + records.size + ' 位同仁，涵蓋 ' + new Set(Array.from(records.values(), row => row.department)).size + ' 個推展處／單位。' + saveWarning;
   } catch (error) {
     status.textContent = '匯入失敗。' + error.message;
   } finally {

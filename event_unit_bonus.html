@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="hub-ui.css">
 <script type="module" src="auth.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="event_unit_bonus.js?v=duty12"></script>
+<script defer src="event_unit_bonus.js?v=month-history"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -32,7 +32,11 @@
 <label>高峰速報表<input id="reportFile" type="file" accept=".xlsx,.xls,.csv"></label>
 <button type="button" id="loadReport">匯入並試算</button>
 </div>
-<p>每期選對工作月再匯入，可在同一頁累加各期速報，依匯入紀錄最早達標月份計獎。同一期重傳會取代該期資料。檔案在瀏覽器內處理，重新整理頁面需重新匯入。</p>
+<p>選擇速報實際所屬工作月再匯入。百 P 與單位 A&amp;H 分別採已匯入資料中最早達標的月份。只有更正同一期資料時才重傳該期。</p>
+<p><label><input id="keepSnapshots" type="checkbox"> 在此瀏覽器保留各期試算資料</label></p>
+<p>勾選後可在下次開啟時接續試算。資料含同仁姓名與業績，請只在私人裝置使用。取消勾選會移除已儲存的副本。</p>
+<p id="snapshotMonths" role="status"></p>
+<p id="snapshotWarning" role="status"></p>
 <p id="importStatus" role="status"></p>
 </section>
 <section class="bonus-panel" id="results" hidden aria-labelledby="resultsTitle">
