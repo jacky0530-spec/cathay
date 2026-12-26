@@ -206,7 +206,7 @@ const keepSnapshots = el('keepSnapshots');
 
 function describeSnapshots() {
   const loaded = WORK_MONTHS.filter(month => reports.has(month));
-  const missing = WORK_MONTHS.slice(0,WORK_MONTHS.indexOf(loaded.at(-1))).filter(month => !reports.has(month));
+  const missing = loaded.length ? WORK_MONTHS.slice(0,WORK_MONTHS.indexOf(loaded.at(-1))).filter(month => !reports.has(month)) : [];
   el('snapshotMonths').textContent = loaded.length ? '已匯入：' + loaded.join('、') + ' 工' : '尚未匯入速報。';
   el('snapshotWarning').textContent = missing.length
     ? '缺少 ' + missing.join('、') + ' 工速報。目前達標月份只依已匯入資料試算，補齊前期後才能確認級距。'
