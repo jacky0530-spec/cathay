@@ -404,13 +404,75 @@ el('applyVerified').addEventListener('click', () => {
   reconcileStatus.textContent = '已調整 '+selected.length+' 項 '+month+' 工業績，並依各期速報重新試算獎金。'+saveWarning;
 });
 
+const uploadSchedule = [
+  {month:'13',opens:'2026-12-03',lastDay:'2026-12-31'},
+  {month:'1',opens:'2026-12-31',lastDay:'2027-01-28'},
+  {month:'2',opens:'2027-01-28',lastDay:'2027-02-25'},
+  {month:'3',opens:'2027-02-25',lastDay:'2027-03-25'}
+];
+const taipeiFormatter = new Intl.DateTimeFormat('en-CA',{
+  timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'
+});
+
+function taipeiDate(now = new Date()) {
+  const parts = taipeiFormatter.formatToParts(now);
+  const value = type => parts.find(part => part.type === type).value;
+  return [value('year'),value('month'),value('day')].join('-');
+}
+
+function uploadOptions(day) {
+  return uploadSchedule.filter(period => period.opens <= day && day <= period.lastDay);
+}
+
+let uploadBusy = false;
+let listedDate;
+function refreshUploadOptions() {
+  const day = taipeiDate();
+  const active = uploadOptions(day);
+  const select = el('reportMonth');
+  if (listedDate !== day) {
+    const selected = select.value;
+    select.replaceChildren();
+    for (const {month,lastDay} of active) {
+      const option = document.createElement('option');
+      option.value = month;
+      option.textContent = month+' 工'+(lastDay === day ? '（今日最後上傳）' : '');
+      select.append(option);
+    }
+    if (!active.length) {
+      const unavailable = document.createElement('option');
+      unavailable.value = '';
+      unavailable.textContent = '目前無可上傳工作月';
+      select.append(unavailable);
+    } else if (active.some(period => period.month === selected)) {
+      select.value = selected;
+    }
+    el('uploadWindow').textContent = '台灣日期 '+day+'｜'+(active.length
+      ? active.map(({month,lastDay}) => month+' 工上傳至 '+lastDay).join('；')
+      : '目前不在速報上傳期間。可查看已匯入資料或進行核實比對。');
+    listedDate = day;
+  }
+  select.disabled = uploadBusy || !active.length;
+  el('loadReport').disabled = uploadBusy || !active.length;
+}
+
+refreshUploadOptions();
+window.addEventListener('focus',refreshUploadOptions);
+document.addEventListener('visibilitychange',refreshUploadOptions);
+
 el('loadReport').addEventListener('click', async () => {
   const file = el('reportFile').files[0];
   const month = el('reportMonth').value;
   const status = el('importStatus');
+  refreshUploadOptions();
+  if (uploadBusy || !uploadOptions(taipeiDate()).some(period => period.month === month)) {
+    status.textContent = '原選工作月已逾上傳期限。請確認檔案所屬月份後重新選擇。';
+    return;
+  }
   if (!file) { status.textContent = '請先選擇速報表。'; return; }
   if (!window.XLSX) { status.textContent = '試算表讀取工具未載入，請重新整理後再試。'; return; }
-  el('loadReport').disabled = true;
+  uploadBusy = true;
+  refreshUploadOptions();
   status.textContent = '正在讀取速報表…';
   try {
     const records = await readReportFile(file);
@@ -418,6 +480,7 @@ el('loadReport').addEventListener('click', async () => {
       status.textContent = '已保留原本各期速報。';
       return;
     }
+    if (!uploadOptions(taipeiDate()).some(period => period.month === month)) throw new Error('此工作月上傳期限已過。');
     reports.set(month,records);
     if (comparisonMonths.includes(month)) {
       clearVerification();
@@ -430,6 +493,7 @@ el('loadReport').addEventListener('click', async () => {
   } catch (error) {
     status.textContent = '匯入失敗。' + error.message;
   } finally {
-    el('loadReport').disabled = false;
+    uploadBusy = false;
+    refreshUploadOptions();
   }
 });

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="hub-ui.css">
 <script type="module" src="auth.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="event_unit_bonus.js?v=reconcile-month"></script>
+<script defer src="event_unit_bonus.js?v=calendar"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -28,11 +28,12 @@
 <section class="bonus-panel">
 <h2>匯入高峰速報表</h2>
 <div class="bonus-controls">
-<label>速報表工作月<select id="reportMonth"><option value="13">13 工</option><option value="1">1 工</option><option value="2">2 工</option><option value="3">3 工</option></select></label>
+<label>速報表工作月<select id="reportMonth" disabled><option value="">讀取可上傳工作月</option></select></label>
 <label>高峰速報表<input id="reportFile" type="file" accept=".xlsx,.xls,.csv"></label>
-<button type="button" id="loadReport">匯入並試算</button>
+<button type="button" id="loadReport" disabled>匯入並試算</button>
 </div>
-<p>選擇速報實際所屬工作月再匯入。百 P 與單位 A&amp;H 分別採已匯入資料中最早達標的月份。只有更正同一期資料時才重傳該期。</p>
+<p id="uploadWindow" role="status"></p>
+<p>依台灣日期開放上傳。新工作月第一天也是前一工的最後上傳日，請確認檔案所屬的工作月。百 P 與單位 A&amp;H 分別採已匯入資料中最早達標的月份。期限內可重傳同一期速報。逾期後的減額修正可使用「工作月核實比對」。</p>
 <p><label><input id="keepSnapshots" type="checkbox"> 在此瀏覽器保留各期試算資料</label></p>
 <p>勾選後可在下次開啟時接續試算。資料含同仁姓名與業績，請只在私人裝置使用。取消勾選會移除已儲存的副本。</p>
 <p id="snapshotMonths" role="status"></p>
