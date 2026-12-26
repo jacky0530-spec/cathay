@@ -1,7 +1,8 @@
-const CACHE_NAME = 'cathay-app-v109';
+const CACHE_NAME = 'cathay-app-v110';
 const urlsToCache = [
   './',
   'index.html',
+  'academy.html',
   'hub-ui.css',
   'calc.html',
   'prod_medical_premium.html',
@@ -73,7 +74,7 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match(event.request)));
     return;
   }
-  if (url.origin === self.location.origin && (url.pathname.endsWith('/products.html') || url.pathname.endsWith('/event.html') || url.pathname.endsWith('/prod_dianshi.html'))) {
+  if (url.origin === self.location.origin && (url.pathname.endsWith('/academy.html') || url.pathname.endsWith('/index.html') || url.pathname === self.registration.scope.replace(url.origin, '') || url.pathname.endsWith('/products.html') || url.pathname.endsWith('/event.html') || url.pathname.endsWith('/prod_dianshi.html'))) {
     event.respondWith(fetch(event.request).then(response => {
       if (response.ok) {
         const copy = response.clone();
