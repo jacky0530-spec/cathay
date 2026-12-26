@@ -97,7 +97,8 @@ function targetGaps(row) {
 }
 
 const hasProduction = row => row.fyp > 0 || row.ah > 0 || row.hasMonthlyProduction;
-const gapLabel = gap => '差 ' + (gap/P).toLocaleString('zh-TW',{minimumFractionDigits:1,maximumFractionDigits:4}) + 'P';
+const precisePoints = value => (value/P).toLocaleString('zh-TW',{minimumFractionDigits:1,maximumFractionDigits:4}) + 'P';
+const gapLabel = gap => '差 ' + precisePoints(gap);
 
 function renderGaps(records) {
   const body = el('gapRows');
@@ -262,6 +263,117 @@ function restoreSnapshots() {
 restoreSnapshots();
 describeSnapshots();
 
+async function readReportFile(file) {
+  if (!window.XLSX) throw new Error('試算表讀取工具未載入，請重新整理後再試。');
+  const book = XLSX.read(await file.arrayBuffer(), {type:'array'});
+  let error;
+  for (const name of book.SheetNames) {
+    try {
+      return parseReport(XLSX.utils.sheet_to_json(book.Sheets[name], {header:1,defval:null}));
+    } catch (problem) { error = problem; }
+  }
+  throw error || new Error('找不到可讀取的工作表。');
+}
+
+function findVerifiedDecreases(previous, verified) {
+  const changes = [];
+  let matched = 0, missingValues = 0;
+  for (const [code,row] of previous) {
+    const next = verified.get(code);
+    if (!next) continue;
+    matched++;
+    for (const [field,label] of [['fyp','累計業績 FYP'],['ah','A&H 業績 FYP']]) {
+      if (!Number.isFinite(row[field]) || !Number.isFinite(next[field])) {
+        missingValues++;
+        continue;
+      }
+      if (next[field] < row[field]) changes.push({code,name:row.name,department:row.department,field,label,before:row[field],after:next[field]});
+    }
+  }
+  return {changes,matched,missingValues};
+}
+
+function applyVerifiedDecreases(previous, changes) {
+  const updated = new Map(previous);
+  for (const change of changes) {
+    updated.set(change.code,{...updated.get(change.code),[change.field]:change.after});
+  }
+  return updated;
+}
+
+let pendingVerification;
+const reconcileStatus = el('reconcileStatus');
+const reconcileTable = el('reconcileChanges');
+const verifiedFile = el('verifiedReportFile');
+function clearVerification() {
+  pendingVerification = null;
+  reconcileTable.hidden = true;
+  el('reconcileRows').replaceChildren();
+}
+verifiedFile.addEventListener('change', () => {
+  clearVerification();
+  reconcileStatus.textContent = '';
+});
+
+el('compareVerified').addEventListener('click', async () => {
+  const file = verifiedFile.files[0];
+  const baseline = reports.get('13');
+  clearVerification();
+  if (!baseline) {reconcileStatus.textContent = '請先將原 13 工速報匯入試算。';return;}
+  if (!file) {reconcileStatus.textContent = '請選擇 13 工核實報表。';return;}
+  const button = el('compareVerified');
+  button.disabled = true;
+  reconcileStatus.textContent = '正在依同仁代號比對…';
+  try {
+    const verified = await readReportFile(file);
+    if (baseline !== reports.get('13') || file !== verifiedFile.files[0]) throw new Error('比對期間資料已變更，請重新比對。');
+    const {changes,matched,missingValues} = findVerifiedDecreases(baseline,verified);
+    if (!matched) throw new Error('兩份報表沒有相同的同仁代號。');
+    const body = el('reconcileRows');
+    const entries = changes.map(change => {
+      const tr = body.insertRow();
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.setAttribute('aria-label', '採用 '+change.name+' 的'+change.label+'核實值');
+      tr.insertCell().append(checkbox);
+      for (const value of [change.name+'（'+change.department+'）',change.label,
+        precisePoints(change.before),precisePoints(change.after),precisePoints(change.before-change.after)]) {
+        tr.insertCell().textContent = value;
+      }
+      return {change,checkbox};
+    });
+    if (entries.length) {
+      pendingVerification = {baseline,entries};
+      reconcileTable.hidden = false;
+    }
+    reconcileStatus.textContent = '比對 '+matched+' 位同仁，找到 '+entries.length+' 項減少。' +
+      (baseline.size > matched ? ' 速報另有 '+(baseline.size-matched)+' 位在核實報表找不到。' : '') +
+      (missingValues ? ' '+missingValues+' 個欄位缺值，需另行核對。' : '');
+  } catch (error) {
+    reconcileStatus.textContent = '無法比對。'+error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+el('applyVerified').addEventListener('click', () => {
+  if (!pendingVerification) return;
+  const {baseline,entries} = pendingVerification;
+  if (baseline !== reports.get('13')) {
+    clearVerification();
+    reconcileStatus.textContent = '13 工速報已變更，請重新比對。';
+    return;
+  }
+  const selected = entries.filter(entry=>entry.checkbox.checked).map(entry=>entry.change);
+  if (!selected.length) {reconcileStatus.textContent = '請勾選要採用的核實項目。';return;}
+  reports.set('13',applyVerifiedDecreases(baseline,selected));
+  renderResults();
+  describeSnapshots();
+  const saveWarning = keepSnapshots.checked ? saveSnapshots() : '';
+  clearVerification();
+  reconcileStatus.textContent = '已調整 '+selected.length+' 項 13 工業績，並依各期速報重新試算獎金。'+saveWarning;
+});
+
 el('loadReport').addEventListener('click', async () => {
   const file = el('reportFile').files[0];
   const month = el('reportMonth').value;
@@ -271,22 +383,16 @@ el('loadReport').addEventListener('click', async () => {
   el('loadReport').disabled = true;
   status.textContent = '正在讀取速報表…';
   try {
-    const bytes = await file.arrayBuffer();
-    const book = XLSX.read(bytes, {type:'array'});
-    let records;
-    let error;
-    for (const name of book.SheetNames) {
-      try {
-        records = parseReport(XLSX.utils.sheet_to_json(book.Sheets[name], {header:1,defval:null}));
-        break;
-      } catch (problem) { error = problem; }
-    }
-    if (!records) throw error || new Error('找不到可讀取的工作表。');
+    const records = await readReportFile(file);
     if (reports.has(month) && !window.confirm('已匯入 '+month+' 工資料。要用這份更正版取代該期並重新計算嗎？')) {
       status.textContent = '已保留原本各期速報。';
       return;
     }
     reports.set(month,records);
+    if (month === '13' && pendingVerification) {
+      clearVerification();
+      reconcileStatus.textContent = '13 工速報已更新。請重新比對核實報表。';
+    }
     renderResults();
     describeSnapshots();
     const saveWarning = keepSnapshots.checked ? saveSnapshots() : '';

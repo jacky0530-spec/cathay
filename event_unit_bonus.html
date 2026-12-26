@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="hub-ui.css">
 <script type="module" src="auth.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="event_unit_bonus.js?v=month-history2"></script>
+<script defer src="event_unit_bonus.js?v=reconcile13"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -38,6 +38,22 @@
 <p id="snapshotMonths" role="status"></p>
 <p id="snapshotWarning" role="status"></p>
 <p id="importStatus" role="status"></p>
+</section>
+<section class="bonus-panel">
+<details><summary>13 工核實比對</summary>
+<p>先匯入原 13 工速報，再選擇同一期、同欄位的核實報表。以同仁代號比對，只列出低於目前試算基準的累計 FYP 或 A&amp;H。勾選確認後，只修正所選的 13 工數值。</p>
+<div class="bonus-controls">
+<label>13 工核實報表<input id="verifiedReportFile" type="file" accept=".xlsx,.xls,.csv"></label>
+<button type="button" id="compareVerified">比對業績</button>
+</div>
+<p id="reconcileStatus" role="status"></p>
+<div id="reconcileChanges" hidden>
+<div class="table-scroll" tabindex="0" role="region" aria-label="13 工核實差額">
+<table class="bonus-table gap-table"><thead><tr><th scope="col">採用</th><th scope="col">同仁</th><th scope="col">業績項目</th><th scope="col">目前 13 工</th><th scope="col">核實後</th><th scope="col">減少</th></tr></thead><tbody id="reconcileRows"></tbody></table>
+</div>
+<div class="bonus-controls"><button type="button" id="applyVerified">套用勾選項目並重算</button></div>
+</div>
+</details>
 </section>
 <section class="bonus-panel" id="results" hidden aria-labelledby="resultsTitle">
 <h2 id="resultsTitle">試算結果</h2>
