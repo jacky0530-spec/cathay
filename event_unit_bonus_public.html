@@ -6,7 +6,7 @@
 <title>高峰會獎金試算｜免登入版</title>
 <link rel="stylesheet" href="hub-ui.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="event_unit_bonus.js?v=calendar"></script>
+<script defer src="event_unit_bonus.js?v=award-total"></script>
 <style>
 .bonus-panel{background:#fff;border:1px solid #d1e2da;border-radius:16px;padding:clamp(14px,3vw,24px);margin-bottom:16px}
 .bonus-panel h2{margin-top:0}.bonus-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.bonus-controls label{display:grid;gap:4px}
@@ -19,6 +19,18 @@
 .bonus-table td:not(:first-child){font-size:1rem;font-variant-numeric:tabular-nums}
 .bonus-table td.inline-gap small{font-size:.88rem}
 .bonus-results strong{font-size:1.45rem}
+.detail-note{color:#536e61;font-size:.875rem}
+.compact-detail{min-width:890px}
+.compact-detail th:first-child{background:#deeee5;color:#194d38}
+.compact-detail td:first-child{background:#eff8f2;color:#184634;font-size:1.05rem;font-weight:800;z-index:1}
+.compact-detail td:first-child small{font-weight:500}
+.compact-detail th:nth-child(n+3):nth-child(-n+5){background:#e3edf8;color:#234a71}
+.compact-detail td:nth-child(n+3):nth-child(-n+5){background:#f2f7fc;color:#234a71;font-weight:650}
+.compact-detail th:nth-child(n+6):nth-child(-n+9){background:#f6edda;color:#6c4a1e}
+.compact-detail td.conditional{color:#74501f}
+.compact-detail th.estimate{background:#255943;color:#fff}
+.compact-detail td.estimate{background:#e6f2eb;color:#164c36;font-weight:800;white-space:nowrap;font-size:1.08rem}
+.compact-detail td.estimate small{color:#5a4925;font-weight:600}
 </style>
 </head>
 <body class="hub-page"><main class="hub-shell">
@@ -86,7 +98,8 @@
 </div>
 </section>
 <div class="table-scroll" tabindex="0" role="region" aria-label="獎金試算明細">
-<table class="bonus-table compact-detail"><thead><tr><th scope="col">同仁</th><th scope="col">高峰排名</th><th scope="col">原始累計 FYP</th><th scope="col">12 工責任</th><th scope="col">A&amp;H 實績</th><th scope="col">百 P 獎</th><th scope="col">單位 A&amp;H 獎</th><th scope="col">入選／名次獎</th><th scope="col">公司 A&amp;H 獎</th></tr></thead><tbody id="bonusRows"></tbody></table>
+<p class="detail-note">預估總計為百 P、單位 A&amp;H、入選／名次與公司 A&amp;H 四項試算金額合計。</p>
+<table class="bonus-table compact-detail"><thead><tr><th scope="col">同仁</th><th scope="col">高峰排名</th><th scope="col">原始累計 FYP</th><th scope="col">12 工責任</th><th scope="col">A&amp;H 實績</th><th scope="col">百 P 獎</th><th scope="col">單位 A&amp;H 獎</th><th scope="col">入選／名次獎</th><th scope="col">公司 A&amp;H 獎</th><th scope="col" class="estimate">預估獎金總計</th></tr></thead><tbody id="bonusRows"></tbody></table>
 </div>
 </section>
 <section class="bonus-panel">

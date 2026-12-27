@@ -176,6 +176,7 @@ function renderResults() {
       if (hasProduction(row) && gap > 0) return ['未達標', gapLabel(gap), 'inline-gap'];
       return ['未達標', '', ''];
     };
+    const estimate = row.hundred + row.unitAH + row.rankBonus + row.companyAH;
     const details = [
       [row.name,row.department+'・'+row.month+' 工速報'],
       [hasRank(row.summitRank) ? row.summitRank.toLocaleString('zh-TW') : '—',''],
@@ -185,7 +186,8 @@ function renderResults() {
       awardDetail(row.hundred,row.hundredMonth,gaps.hundred),
       awardDetail(row.unitAH,row.ahMonth,gaps.health),
       [row.rankBonus ? money(row.rankBonus) : '—',row.rankBonus ? (row.rank <= 20 ? '首席團' : row.rank <= 90 ? '名次獎' : '入選獎')+'・待核定' : '','conditional'],
-      [row.companyAH ? money(row.companyAH) : '—',row.companyAH ? '資格待核定' : row.continuation !== null && row.continuation < 89 ? '繼續率未達 89%' : '','conditional']
+      [row.companyAH ? money(row.companyAH) : '—',row.companyAH ? '資格待核定' : row.continuation !== null && row.continuation < 89 ? '繼續率未達 89%' : '','conditional'],
+      [money(estimate),row.rankBonus || row.companyAH ? '含待核定獎金' : '','estimate']
     ];
     for (const [value,note,className] of details) {
       const cell = tr.insertCell();
