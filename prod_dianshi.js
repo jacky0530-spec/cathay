@@ -55,8 +55,8 @@ function update(){try{
  const riderName = rider === 'old' ? '新真全意' : '新實全心意 PLUS';
  const day = fp * 100;
  text('dmProfile', `${age} 歲・${sex === 0 ? '男性' : '女性'}｜點實成金 ${fp} 萬・${term} 年期・${start} 歲啟動實支 ＋ ${riderName} M${rp}`);
- text('riderTimelinePlan', `${riderName} M${rp}`);
- text('mainTimelinePlan', `點實成金 ${fp} 萬方案・繳費 ${term} 年・${start} 歲啟動實支`);
+ if ($('riderTimelinePlan')) text('riderTimelinePlan', `${riderName} M${rp}`);
+ if ($('mainTimelinePlan')) text('mainTimelinePlan', `點實成金 ${fp} 萬方案・繳費 ${term} 年・${start} 歲啟動實支`);
  text('dmBefore', `${age} 歲起至約 ${r.paidAge} 歲繳清。搭配 ${riderName}，附約費率試算至 ${r.end} 歲。`);
  const outpatient = money(10000 + rp * 500);
  const riderBenefits = rider === 'cv' ? [
