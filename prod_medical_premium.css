@@ -59,3 +59,32 @@
 
 .medical-premium .unknown { flex-direction: column; color: #31493d; overflow-wrap: anywhere; }
 .medical-premium .unknown strong { font-size: clamp(.75rem, 1.5vw, 1.2rem); }
+
+/* Premium summary and payment timelines */
+.kpis article:first-child { background: #eaf3ff; }
+.kpis article:nth-child(2) { background: #edf7f0; }
+.kpis article:last-child { background: #e1f2ee; }
+.kpis article:first-child strong { color: #133e76; }
+.kpis strong, .track strong, .axis { font-variant-numeric: tabular-nums; }
+.timeline-plan {
+  display: block;
+  margin-top: 5px;
+  color: #234972;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+#mainTimelinePlan { color: #15583f; }
+.track > div { line-height: 1.4; font-weight: 650; }
+.track > .rider { background: #cde3fb; color: #143962; }
+.track > .after { background: #ffe2a3; color: #624003; }
+.track > .after strong { color: #624003; }
+.track > .unknown {
+  background: repeating-linear-gradient(135deg, #efe6fa 0 8px, #e8dbf6 8px 10px);
+  color: #4c2b70;
+  gap: 5px;
+}
+.track > .unknown strong { font-size: clamp(14px, 1.8vw, 22px); }
+.track > .fg { background: #116149; color: #fff; }
+.track > .paid { background: #e0eee8; color: #234d3c; }
+.axis span { color: #243d35; font-weight: 700; white-space: nowrap; }

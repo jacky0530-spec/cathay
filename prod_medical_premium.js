@@ -52,6 +52,8 @@ function update(){try{
  const riderName = rider === 'old' ? '新真全意' : '新實全心意 PLUS';
  const day = fp * 100;
  text('dmProfile', `${age} 歲・${sex === 0 ? '男性' : '女性'}｜倍愛醫靠 ${fp} 萬・${term} 年期 ＋ ${riderName} M${rp}`);
+ text('riderTimelinePlan', `${riderName} M${rp}`);
+ text('mainTimelinePlan', `倍愛醫靠 ${fp} 萬方案・繳費 ${term} 年`);
  text('dmBefore', `${age} 歲起至約 ${r.paidAge} 歲繳清。搭配 ${riderName}，附約費率試算至 ${r.end} 歲。`);
  const outpatient = money(10000 + rp * 500);
  const riderBenefits = rider === 'cv' ? [
