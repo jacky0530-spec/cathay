@@ -3,11 +3,13 @@
   const { months, calculateAwards } = window.SummitBonus;
   const get = id => document.getElementById('qh-' + id);
   const form = get('form');
+  const formatP = amount => (amount / 10000).toLocaleString('zh-TW', { maximumFractionDigits: 4 }) + 'P';
   const money = value => value.toLocaleString('zh-TW') + ' 元';
 
   get('months').innerHTML = months.map(month => `
     <fieldset><legend>${month} 工</legend>
-      <label>累計原始 FYP（P）<input id="qh-fyp-${month}" type="number" step="0.0001"></label>
+      <label>當月原始 FYP（P）<input id="qh-fyp-${month}" type="number" step="0.0001"></label>
+      <small>截至本月累計 FYP <output id="qh-fyp-total-${month}">—</output></small>
       <label>累計 A&amp;H（P）<input id="qh-ah-${month}" type="number" step="0.0001"></label>
       <label><input id="qh-duty-${month}" type="checkbox"> 當月職達</label>
     </fieldset>`).join('');
@@ -26,14 +28,16 @@
     let completedAH = false;
     let latestFyp = null;
     let latestAH = null;
+    if (!valid) for (const month of months) get('fyp-total-' + month).value = '—';
     if (valid) {
       for (const month of months) {
         const fyp = toReportAmount(number('fyp-' + month));
         const ah = toReportAmount(number('ah-' + month));
         dutyCount += Number(get('duty-' + month).checked);
         completedAH ||= ah >= 240000;
+        if (fyp !== null) latestFyp = (latestFyp ?? 0) + fyp;
+        get('fyp-total-' + month).value = latestFyp === null ? '—' : formatP(latestFyp);
         if (fyp === null && ah === null) continue;
-        latestFyp = fyp ?? latestFyp;
         latestAH = ah ?? latestAH;
         reports.set(month, new Map([['manual', {
           code: 'manual', fyp: latestFyp, ah: latestAH, target, rank,
@@ -76,7 +80,6 @@
     }
     const notes = [];
     if (target === null) notes.push('未填 12 工責任額，需此門檻的高峰獎項暫未計入。');
-    const formatP = amount => (amount / 10000).toLocaleString('zh-TW', { maximumFractionDigits: 4 }) + 'P';
     if (target !== null && latestFyp !== null && latestFyp < 1000000 + target) {
       const threshold = 1000000 + target;
       notes.push('高峰基本門檻為 100P＋12 工責任額，共 ' + formatP(threshold) +
