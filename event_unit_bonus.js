@@ -1,3 +1,4 @@
+(() => {
 'use strict';
 const WORK_MONTHS = ['13', '1', '2', '3'];
 const UNIT_AWARDS = [4000, 3000, 1500, 1000];
@@ -88,6 +89,9 @@ function calculateAwards(snapshots) {
     };
   }).sort((a,b) => (b.hundred+b.unitAH) - (a.hundred+a.unitAH) || (b.fyp ?? -Infinity) - (a.fyp ?? -Infinity));
 }
+
+window.SummitBonus = { months: WORK_MONTHS, calculateAwards };
+if (!el('keepSnapshots')) return;
 
 function targetGaps(row) {
   return {
@@ -499,3 +503,5 @@ el('loadReport').addEventListener('click', async () => {
     refreshUploadOptions();
   }
 });
+
+})();

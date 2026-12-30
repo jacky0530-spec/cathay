@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>千弘獎金試算｜2027 東北高峰會</title>
+<link rel="stylesheet" href="hub-ui.css">
+<script type="module" src="auth.js"></script>
+<script defer src="event_unit_bonus.js?v=qianhong"></script>
+<script defer src="event_qianhong.js"></script>
+<style>
+.qh{max-width:1020px;margin-inline:auto;color:#183b38}
+.qh-hero{padding:clamp(24px,5vw,54px);border-radius:24px;background:linear-gradient(115deg,#123154,#176861);color:white;margin:20px 0}
+.qh-hero h1{font-size:clamp(1.75rem,5vw,3rem);margin:6px 0 0}.qh-hero p{margin:0;color:#e4f4f3}
+.qh-panel{background:white;border:1px solid #d4e3e1;border-radius:18px;padding:clamp(15px,3vw,28px);margin:18px 0}
+.qh-panel h2{margin:0 0 12px;font-size:1.25rem}.qh-panel p{line-height:1.6}
+.qh-fields,.qh-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px}
+.qh label{display:block;font-weight:650}.qh input[type=number]{display:block;width:100%;box-sizing:border-box;border:1px solid #9ab5b5;border-radius:8px;padding:10px;font:inherit;margin:4px 0 10px;color:#173451;background:#fff}
+.qh fieldset{min-width:0;border:1px solid #d1e1ec;background:#eff6fd;border-radius:12px;padding:12px}.qh legend{font-weight:800;color:#1a416b}.qh input[type=checkbox]{accent-color:#176861}
+.qh-results article{padding:16px;border-radius:12px;background:#eaf3ff;color:#133a60}.qh-results article:first-child{background:#fff1cf;color:#624108}.qh-results article:last-child{background:#0e5c4e;color:#fff}.qh-results strong{display:block;font-size:clamp(1.25rem,4vw,2rem);margin-top:6px}
+.qh dl{margin-bottom:0}.qh dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e0e9e7;padding:9px 0}.qh dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.qh small{display:block;color:#455e5b;font-weight:500}
+.qh button{padding:9px 15px;border-radius:8px;border:1px solid #7d9a98;background:#fff;font:inherit;color:#174b49;margin:6px 4px 0 0;cursor:pointer}.qh-status{color:#8c2e1d}
+</style>
+</head>
+<body class="hub-page">
+<main class="hub-shell qh">
+<a href="event.html">‹ 返回高峰專區</a>
+<header class="qh-hero"><p>2027 東北高峰會</p><h1>千弘獎金試算</h1></header>
+<form id="qh-form" class="qh-panel">
+<h2>輸入各工作月業績</h2>
+<p>填寫月底累計的原始 FYP 與 A&amp;H（不含高峰加成），並勾選當月是否職達。未到的工作月可留空。</p>
+<div id="qh-months" class="qh-fields"></div>
+<div class="qh-fields">
+<label>12 工責任額（P）<input id="qh-target" type="number" min="0" step="0.0001"></label>
+<label>高峰入選排名<input id="qh-rank" type="number" min="1" step="1"><small>填報表「入選排名」。留空表示未提供。</small></label>
+<label>13 個月繼續率（%）<input id="qh-retention" type="number" min="0" max="100" step="0.01"><small>留空時，公司 A&amp;H 獎金列為待核定。</small></label>
+</div>
+<button type="button" id="qh-example-selected">帶入文玉範例</button><button type="button" id="qh-example-new">帶入新人範例</button><button type="reset">清除資料</button>
+<p id="qh-status" class="qh-status" role="status"></p>
+</form>
+<section class="qh-panel" aria-live="polite">
+<h2>預估獎金</h2>
+<div class="qh-results">
+<article>千弘單位獎金<strong id="qh-local"></strong></article>
+<article>既有高峰獎金<strong id="qh-summit"></strong></article>
+<article>預估獎金總計<strong id="qh-total"></strong></article>
+</div>
+<dl id="qh-details"></dl>
+<p id="qh-review"></p>
+</section>
+<section class="qh-panel">
+<h2>試算規則</h2>
+<p>千弘職達每次 600 元，最多 2,400 元，與前 1,350 名入選獎 6,000 元擇優。累計 A&amp;H 達 24P 另加 2,000 元，無排名門檻。</p>
+<p>千弘職達和 A&amp;H 以海報範例的 13、1、2、3 工為試算期間。既有高峰獎金沿用高峰會獎金試算的百 P 獎、單位 A&amp;H 獎、入選／名次獎及公司 A&amp;H 獎規則。正式獎金以核定為準。</p>
+</section>
+</main>
+</body>
+</html>
