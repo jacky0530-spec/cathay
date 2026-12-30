@@ -24,6 +24,8 @@
     const reports = new Map();
     let dutyCount = 0;
     let completedAH = false;
+    let latestFyp = null;
+    let latestAH = null;
     if (valid) {
       for (const month of months) {
         const fyp = toReportAmount(number('fyp-' + month));
@@ -31,8 +33,10 @@
         dutyCount += Number(get('duty-' + month).checked);
         completedAH ||= ah >= 240000;
         if (fyp === null && ah === null) continue;
+        latestFyp = fyp ?? latestFyp;
+        latestAH = ah ?? latestAH;
         reports.set(month, new Map([['manual', {
-          code: 'manual', fyp, ah, target, rank,
+          code: 'manual', fyp: latestFyp, ah: latestAH, target, rank,
           retention: retention === null ? '' : retention + '%', securities: null
         }]]));
       }
@@ -72,6 +76,15 @@
     }
     const notes = [];
     if (target === null) notes.push('未填 12 工責任額，需此門檻的高峰獎項暫未計入。');
+    const formatP = amount => (amount / 10000).toLocaleString('zh-TW', { maximumFractionDigits: 4 }) + 'P';
+    if (target !== null && latestFyp !== null && latestFyp < 1000000 + target) {
+      const threshold = 1000000 + target;
+      notes.push('高峰基本門檻為 100P＋12 工責任額，共 ' + formatP(threshold) +
+        '。目前累計原始 FYP ' + formatP(latestFyp) + '，差 ' + formatP(threshold - latestFyp) +
+        '。此門檻也適用公司 A&H 獎。');
+    }
+    if (latestAH !== null && latestAH < 240000) notes.push('公司 A&H 獎的累計 A&H 差 ' + formatP(240000 - latestAH) + ' 達 24P。');
+    if (retention !== null && retention < 89) notes.push('公司 A&H 獎要求 13 個月繼續率達 89%。');
     if (rankBonus || companyAH) notes.push('高峰入選／名次獎及公司 A&H 獎依資格核定。');
     get('review').textContent = notes.join(' ');
   }

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="hub-ui.css">
 <script type="module" src="auth.js"></script>
 <script defer src="event_unit_bonus.js?v=qianhong"></script>
-<script defer src="event_qianhong.js?v=live-total"></script>
+<script defer src="event_qianhong.js?v=award-eligibility"></script>
 <style>
 .qh{max-width:1020px;margin-inline:auto;color:#183b38}
 .qh-hero{padding:clamp(24px,5vw,54px);border-radius:24px;background:linear-gradient(115deg,#123154,#176861);color:white;margin:20px 0}
@@ -30,7 +30,7 @@
 <header class="qh-hero"><p>2027 東北高峰會</p><h1>千弘獎金試算</h1></header>
 <form id="qh-form" class="qh-panel">
 <h2>輸入各工作月業績</h2>
-<p>填寫月底累計的原始 FYP 與 A&amp;H（不含高峰加成），並勾選當月是否職達。未到的工作月可留空。</p>
+<p>填寫月底累計的原始 FYP 與 A&amp;H（不含高峰加成），並勾選當月是否職達。後續月份的某欄留空時，沿用該欄最近一次的累計數字；若核實為 0，請填 0。</p>
 <div id="qh-months" class="qh-fields"></div>
 <div class="qh-fields">
 <label>12 工責任額（P）<input id="qh-target" type="number" min="0" step="0.0001"></label>
