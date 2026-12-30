@@ -47,6 +47,8 @@
     for (const [id, value] of Object.entries({ local, summit, total: local + summit })) {
       get(id).textContent = valid ? money(value) : '—';
     }
+    const liveTotal = get('live-total');
+    if (liveTotal) liveTotal.value = get('total').textContent;
     get('details').replaceChildren();
     if (!valid) { get('review').textContent = ''; return; }
     const lines = [
@@ -83,6 +85,7 @@
   }
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', render);
+  form.addEventListener('change', render);
   form.addEventListener('reset', () => queueMicrotask(render));
   get('example-selected').addEventListener('click', () => example(true));
   get('example-new').addEventListener('click', () => example(false));
