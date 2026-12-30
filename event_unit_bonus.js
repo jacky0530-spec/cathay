@@ -60,6 +60,7 @@ function parseReport(rows) {
 
 const meetsBase = row => row.fyp !== null && row.target !== null && row.target >= 0 && row.fyp >= 100 * P + row.target;
 const meetsAH = row => row.ah !== null && row.ah >= 24 * P;
+const meetsBoth = row => meetsBase(row) && meetsAH(row);
 const rankAward = rank => Number.isInteger(rank) && rank >= 1 && rank <= 1350 ? (rank <= 20 ? 20000 : rank <= 90 ? 10000 : 5000) : 0;
 
 function calculateAwards(snapshots) {
@@ -73,8 +74,8 @@ function calculateAwards(snapshots) {
   return Array.from(histories.values(), history => {
     const {month,row} = history.at(-1);
     const hundredMonth = history.find(entry => meetsBase(entry.row))?.month;
-    const ahMonth = history.find(entry => meetsAH(entry.row))?.month;
-    const baseAndAH = meetsBase(row) && meetsAH(row);
+    const ahMonth = history.find(entry => meetsBoth(entry.row))?.month;
+    const baseAndAH = meetsBoth(row);
     const percent = String(row.retention).trim();
     const rate = amount(percent.replace(/[%％]$/, ''));
     const continuation = rate === null ? null : (rate > 0 && rate <= 1 && !/[%％]$/.test(percent) ? rate*100 : rate);
@@ -188,7 +189,9 @@ function renderResults() {
       [row.target === null ? '待核對' : points(row.target),''],
       [row.ah === null ? '待核對' : points(row.ah),''],
       awardDetail(row.hundred,row.hundredMonth,gaps.hundred),
-      awardDetail(row.unitAH,row.ahMonth,gaps.health),
+      !row.unitAH && gaps.hundred > 0
+        ? ['未達標', 'FYP ' + gapLabel(gaps.hundred) + (gaps.health > 0 ? '・A&H ' + gapLabel(gaps.health) : ''), 'inline-gap']
+        : awardDetail(row.unitAH,row.ahMonth,gaps.hundred === null ? null : gaps.health),
       [row.rankBonus ? money(row.rankBonus) : '—',row.rankBonus ? (row.rank <= 20 ? '首席團' : row.rank <= 90 ? '名次獎' : '入選獎')+'・待核定' : '','conditional'],
       [row.companyAH ? money(row.companyAH) : '—',row.companyAH ? '資格待核定' : row.continuation !== null && row.continuation < 89 ? '繼續率未達 89%' : '','conditional'],
       [money(estimate),row.rankBonus || row.companyAH ? '含待核定獎金' : '','estimate']
