@@ -50,7 +50,7 @@
     const entry = valid && rank !== null && rank <= 1350 ? 6000 : 0;
     const localAH = completedAH ? 2000 : 0;
     const local = Math.max(duty, entry) + localAH;
-    const { hundred = 0, unitAH = 0, rankBonus = 0, companyAH = 0 } = calculateAwards(reports)[0] ?? {};
+    const { hundred = 0, unitAH = 0, rankBonus = 0, companyAH = 0, previewUnitAH = 0, previewCompanyAH = 0 } = calculateAwards(reports)[0] ?? {};
     const summit = hundred + unitAH + rankBonus + companyAH;
     for (const [id, value] of Object.entries({ local, summit, total: local + summit })) {
       get(id).textContent = valid ? money(value) : '—';
@@ -65,16 +65,16 @@
       ['千弘職達／入選擇優採計', Math.max(duty, entry)],
       ['千弘 A&H 完成獎', localAH],
       ['高峰百 P 獎', hundred],
-      ['高峰單位 A&H 獎', unitAH],
+      ['高峰單位 A&H 獎', unitAH, previewUnitAH],
       ['高峰入選／名次獎', rankBonus],
-      ['公司 A&H 獎', companyAH]
+      ['公司 A&H 獎', companyAH, previewCompanyAH]
     ];
-    for (const [label, value] of lines) {
+    for (const [label, value, preview] of lines) {
       const row = document.createElement('div');
       const name = document.createElement('dt');
       const amount = document.createElement('dd');
       name.textContent = label;
-      amount.textContent = money(value);
+      amount.textContent = preview ? money(preview) + '（預估，FYP 未達標）' : money(value);
       row.append(name, amount);
       get('details').append(row);
     }

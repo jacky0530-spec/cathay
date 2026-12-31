@@ -79,12 +79,17 @@ function calculateAwards(snapshots) {
     const percent = String(row.retention).trim();
     const rate = amount(percent.replace(/[%％]$/, ''));
     const continuation = rate === null ? null : (rate > 0 && rate <= 1 && !/[%％]$/.test(percent) ? rate*100 : rate);
+    const companyAHAmount = meetsAH(row) && (continuation === null || continuation >= 89)
+      ? Math.floor((row.ah - 24*P) / P) * 1000 : 0;
+    const fypPending = row.fyp !== null && row.target !== null && row.target >= 0 && !meetsBase(row);
     return {
+      previewUnitAH:fypPending && meetsAH(row) && !ahMonth ? UNIT_AWARDS[WORK_MONTHS.indexOf(month)] : 0,
+      previewCompanyAH:fypPending ? companyAHAmount : 0,
       ...row, month, hundredMonth, ahMonth,
       hundred:UNIT_AWARDS[WORK_MONTHS.indexOf(hundredMonth)] || 0,
       unitAH:UNIT_AWARDS[WORK_MONTHS.indexOf(ahMonth)] || 0,
       rankBonus:baseAndAH ? rankAward(row.rank) : 0,
-      companyAH:baseAndAH && (continuation === null || continuation >= 89) ? Math.floor((row.ah - 24*P) / P) * 1000 : 0,
+      companyAH:baseAndAH ? companyAHAmount : 0,
       reviewBase:row.securities !== 0,
       continuation
     };
@@ -189,11 +194,12 @@ function renderResults() {
       [row.target === null ? '待核對' : points(row.target),''],
       [row.ah === null ? '待核對' : points(row.ah),''],
       awardDetail(row.hundred,row.hundredMonth,gaps.hundred),
-      !row.unitAH && gaps.hundred > 0
+      row.previewUnitAH ? [money(row.previewUnitAH) + '（預估）', 'FYP 未達標・' + gapLabel(gaps.hundred), 'inline-gap']
+        : !row.unitAH && gaps.hundred > 0
         ? ['未達標', 'FYP ' + gapLabel(gaps.hundred) + (gaps.health > 0 ? '・A&H ' + gapLabel(gaps.health) : ''), 'inline-gap']
         : awardDetail(row.unitAH,row.ahMonth,gaps.hundred === null ? null : gaps.health),
       [row.rankBonus ? money(row.rankBonus) : '—',row.rankBonus ? (row.rank <= 20 ? '首席團' : row.rank <= 90 ? '名次獎' : '入選獎')+'・待核定' : '','conditional'],
-      [row.companyAH ? money(row.companyAH) : '—',row.companyAH ? '資格待核定' : row.continuation !== null && row.continuation < 89 ? '繼續率未達 89%' : '','conditional'],
+      row.previewCompanyAH ? [money(row.previewCompanyAH) + '（預估）', 'FYP 未達標・' + gapLabel(gaps.hundred), 'inline-gap'] : [row.companyAH ? money(row.companyAH) : '—',row.companyAH ? '資格待核定' : row.continuation !== null && row.continuation < 89 ? '繼續率未達 89%' : '','conditional'],
       [money(estimate),row.rankBonus || row.companyAH ? '含待核定獎金' : '','estimate']
     ];
     for (const [value,note,className] of details) {
